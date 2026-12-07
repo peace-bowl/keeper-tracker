@@ -78,12 +78,14 @@ export default function SyncModal({ isOpen, onClose, roomCode, onSetRoomCode, sy
   };
 
   const statusLabels = {
-    unconfigured: 'Firebase not configured — add your .env.local keys to enable sync.',
-    connecting: 'Connecting to Firestore…',
+    unconfigured: 'Cloud sync is not configured. Local auto-save is active on this device.',
+    connecting: 'Connecting to cloud sync…',
     synced: 'Live — campaign is synced.',
     saving: 'Saving to cloud…',
-    error: 'Sync error — check console for details.',
+    error: 'Sync error — unable to reach cloud sync.',
   };
+
+  const isAlreadySyncedToRoom = syncStatus === 'synced' && inputCode.trim().toUpperCase() === roomCode;
 
   return (
     <div
@@ -108,8 +110,8 @@ export default function SyncModal({ isOpen, onClose, roomCode, onSetRoomCode, sy
         <div className="flex items-center justify-between px-5 py-3.5 border-b-2 dark:border-[#2D3732] border-[#1C201D]">
           <div className="flex items-center gap-2">
             {FIREBASE_CONFIGURED
-              ? <Wifi className="w-4 h-4 text-[#2A6B60]" />
-              : <WifiOff className="w-4 h-4 text-[#5A6861]" />
+              ? <Wifi className="w-4 h-4 dark:text-[#4DB6A3] text-[#2A6B60]" />
+              : <WifiOff className="w-4 h-4 dark:text-[#A8B2AC] text-[#5A6861]" />
             }
             <h2 id="sync-modal-title" className="font-display font-extrabold uppercase tracking-wider text-sm dark:text-[#F4EFE3] text-[#161B18]">
               Live Sync Settings
@@ -130,10 +132,10 @@ export default function SyncModal({ isOpen, onClose, roomCode, onSetRoomCode, sy
           {/* Status Banner */}
           <div className={`flex items-start gap-2.5 px-3 py-2.5 rounded-sm border-2 text-xs font-typewriter ${
             syncStatus === 'synced'
-              ? 'dark:border-[#2A6B60]/60 border-[#2A6B60] dark:bg-[#2A6B60]/10 bg-[#2A6B60]/5 text-[#2A6B60]'
+              ? 'dark:border-[#4DB6A3]/60 border-[#2A6B60] dark:bg-[#4DB6A3]/10 bg-[#2A6B60]/5 dark:text-[#4DB6A3] text-[#2A6B60]'
               : syncStatus === 'error' || syncStatus === 'unconfigured'
               ? 'dark:border-[#E65A2B]/40 border-[#E65A2B] dark:bg-[#E65A2B]/10 bg-[#E65A2B]/5 dark:text-[#E65A2B] text-[#B34020]'
-              : 'dark:border-[#D99F26]/40 border-[#D99F26] dark:bg-[#D99F26]/10 bg-[#D99F26]/5 text-[#D99F26]'
+              : 'dark:border-[#D99F26]/40 border-[#D99F26] dark:bg-[#D99F26]/10 bg-[#D99F26]/5 dark:text-[#D99F26] text-[#8A5D0B]'
           }`}>
             <Info className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
             <span>{statusLabels[syncStatus] ?? statusLabels.unconfigured}</span>
@@ -144,7 +146,7 @@ export default function SyncModal({ isOpen, onClose, roomCode, onSetRoomCode, sy
             <label className="block text-xs font-display uppercase font-bold tracking-wider dark:text-[#A8B2AC] text-[#5A6861]">
               Campaign Room Code
             </label>
-            <p className="text-xs font-typewriter dark:text-[#5A6861] text-[#8A9490]">
+            <p className="text-xs font-typewriter dark:text-[#A8B2AC] text-[#5A6861]">
               Share this 6-character code with your players so their Investigator views connect to your campaign.
             </p>
             <div className="flex gap-2">
@@ -176,7 +178,7 @@ export default function SyncModal({ isOpen, onClose, roomCode, onSetRoomCode, sy
           <div className="flex flex-col gap-2">
             <button
               onClick={handleJoin}
-              disabled={inputCode.trim().length !== 6}
+              disabled={inputCode.trim().length !== 6 || isAlreadySyncedToRoom}
               className="w-full px-4 py-2.5 bg-[#2A6B60] text-[#F4EFE3] font-display uppercase font-bold text-xs tracking-wider rounded-sm border-2 border-[#090C0A] btn-retro shadow-retro-sm disabled:opacity-40 disabled:cursor-not-allowed"
               aria-label="Connect to this room code"
             >
@@ -192,15 +194,12 @@ export default function SyncModal({ isOpen, onClose, roomCode, onSetRoomCode, sy
             </button>
           </div>
 
-          {/* Firebase setup hint */}
+          {/* Local-only mode notice */}
           {!FIREBASE_CONFIGURED && (
             <div className="px-3 py-2.5 rounded-sm border-2 dark:border-[#2D3732] border-[#C5BCA8] dark:bg-[#252E2A]/50 bg-[#EBE4D4]/80">
               <p className="text-xs font-typewriter dark:text-[#A8B2AC] text-[#5A6861] leading-relaxed">
-                <strong className="dark:text-[#D99F26] text-[#E65A2B]">Setup needed:</strong>{' '}
-                Create a <code className="text-[10px] px-1 dark:bg-[#1A201C] bg-[#F5F1E6] rounded">.env.local</code> file
-                in the project root with your Firebase credentials.
-                See <code className="text-[10px] px-1 dark:bg-[#1A201C] bg-[#F5F1E6] rounded">src/firebase.js</code> for
-                full instructions.
+                <strong className="dark:text-[#D99F26] text-[#B34020]">Local Mode:</strong>{' '}
+                Cloud sync is not configured. Local auto-save is active on this device — your campaign progress is saved automatically in this browser.
               </p>
             </div>
           )}

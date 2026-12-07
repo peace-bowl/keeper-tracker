@@ -17,31 +17,31 @@ export default function SyncIndicator({ syncStatus, onClick }) {
     unconfigured: {
       icon: <WifiOff className="w-3.5 h-3.5" />,
       label: 'Offline',
-      className: 'text-[#A8B2AC] dark:text-[#5A6861]',
-      dotClass: 'bg-[#5A6861]',
+      className: 'dark:text-[#A8B2AC] text-[#5A6861]',
+      dotClass: 'dark:bg-[#A8B2AC] bg-[#5A6861]',
     },
     connecting: {
       icon: <Loader2 className="w-3.5 h-3.5 animate-spin" />,
       label: 'Connecting',
-      className: 'text-[#D99F26]',
+      className: 'dark:text-[#D99F26] text-[#8A5D0B]',
       dotClass: 'bg-[#D99F26] animate-pulse',
     },
     synced: {
       icon: <CheckCircle2 className="w-3.5 h-3.5" />,
       label: 'Synced',
-      className: 'text-[#2A6B60]',
-      dotClass: 'bg-[#2A6B60]',
+      className: 'dark:text-[#4DB6A3] text-[#2A6B60]',
+      dotClass: 'dark:bg-[#4DB6A3] bg-[#2A6B60]',
     },
     saving: {
       icon: <Loader2 className="w-3.5 h-3.5 animate-spin" />,
       label: 'Saving…',
-      className: 'text-[#D99F26]',
+      className: 'dark:text-[#D99F26] text-[#8A5D0B]',
       dotClass: 'bg-[#D99F26] animate-pulse',
     },
     error: {
       icon: <AlertTriangle className="w-3.5 h-3.5" />,
       label: 'Sync Error',
-      className: 'text-[#E65A2B]',
+      className: 'dark:text-[#E65A2B] text-[#B34020]',
       dotClass: 'bg-[#E65A2B]',
     },
   };
