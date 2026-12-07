@@ -167,9 +167,9 @@ export default function WeaponsSection({
             No armory items configured for this dossier.
           </div>
         ) : (
-          character.weapons.map((w) => (
+          character.weapons.map((w, index) => (
             <div
-              key={w.id}
+              key={w.id || `${w.name}-${index}`}
               className="dark:bg-[#141816] bg-[#FAF6EE] dark:text-[#EBE6DB] text-[#161B18] p-3.5 rounded-sm border-2 dark:border-[#090C0A] border-[#1C201D] flex flex-wrap items-center justify-between gap-3 shadow-retro-sm"
             >
               {/* Weapon Info */}
