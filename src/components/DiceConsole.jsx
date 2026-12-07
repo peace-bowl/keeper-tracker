@@ -14,6 +14,7 @@ export default function DiceConsole({
   const [modifierInput, setModifierInput] = useState(0); // Mod for CP/PF2e, or bonus/penalty for CoC
   const [cocModifier, setCocModifier] = useState('normal'); // 'normal', 'bonus1', 'bonus2', 'penalty1', 'penalty2'
   const [copied, setCopied] = useState(false);
+  const [confirmClearLog, setConfirmClearLog] = useState(false);
 
   // Sync state defaults when game system changes
   useEffect(() => {
@@ -127,7 +128,7 @@ export default function DiceConsole({
       finalRoll: roll,
       result: {
         label: `RESULT: ${roll}`,
-        color: gameSystem === 'cyberpunk' ? 'text-[#ffee00] border-[#ffee00] bg-[#161b22]' : gameSystem === 'pf2e' ? 'text-[#d4af37] border-[#d4af37] bg-[#161c28]' : 'text-[#D99F26] border-[#D99F26] bg-[#141816]'
+        color: gameSystem === 'cyberpunk' ? 'text-[#00e5ff] border-[#00e5ff] bg-[#040710]' : gameSystem === 'pf2e' ? 'text-[#c8a84b] border-[#c8a84b] bg-[#160f04]' : 'text-[#D99F26] border-[#D99F26] bg-[#141816]'
       }
     };
     onAddDiceLog(logEntry);
@@ -140,138 +141,49 @@ export default function DiceConsole({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // CoC Tentacle definitions
-  const tentacles = [
-    { id: 't1', edge: 'top',    pct: 18, angle: -80, len: 52, delay: '0s',    dur: '3.8s',  sway: 'tentacleSway'  },
-    { id: 't2', edge: 'top',    pct: 72, angle: -95, len: 46, delay: '1.2s',  dur: '4.5s',  sway: 'tentacleSway2' },
-    { id: 't3', edge: 'top',    pct: 44, angle: -88, len: 38, delay: '2.1s',  dur: '5.1s',  sway: 'tentacleSway3' },
-    { id: 'b1', edge: 'bottom', pct: 28, angle:  90, len: 50, delay: '0.6s',  dur: '4.2s',  sway: 'tentacleSway2' },
-    { id: 'b2', edge: 'bottom', pct: 60, angle:  85, len: 44, delay: '1.8s',  dur: '3.6s',  sway: 'tentacleSway'  },
-    { id: 'b3', edge: 'bottom', pct: 82, angle:  92, len: 36, delay: '3.0s',  dur: '4.9s',  sway: 'tentacleSway3' },
-    { id: 'l1', edge: 'left',   pct: 20, angle: 185, len: 48, delay: '0.9s',  dur: '4.0s',  sway: 'tentacleSway3' },
-    { id: 'l2', edge: 'left',   pct: 65, angle: 175, len: 40, delay: '2.4s',  dur: '5.3s',  sway: 'tentacleSway'  },
-    { id: 'r1', edge: 'right',  pct: 35, angle:   0, len: 46, delay: '1.5s',  dur: '3.9s',  sway: 'tentacleSway2' },
-    { id: 'r2', edge: 'right',  pct: 75, angle:  -5, len: 38, delay: '2.8s',  dur: '4.6s',  sway: 'tentacleSway3' },
-  ];
-
   return (
     <div
       id="dice-console-panel"
-      className={`relative p-4 rounded-sm border-2 space-y-4 shadow-retro overflow-visible transition-colors duration-200 ${
+      className={`relative p-4 rounded-sm border-2 space-y-4 shadow-retro transition-colors duration-200 ${
         gameSystem === 'cyberpunk'
-          ? 'dark:bg-[#0d1117] bg-[#ffffff] dark:text-[#f0f6fc] text-[#0d0d0d] border-[#ffee00] dark:border-[#21262d] shadow-[0_0_15px_rgba(255,238,0,0.15)]'
+          ? 'dark:bg-[#040710] bg-[#f8fafc] dark:text-[#c8d8e8] text-[#0f172a] border-[#00e5ff] font-cyber shadow-[0_0_15px_rgba(0,229,255,0.12)]'
           : gameSystem === 'pf2e'
-          ? 'dark:bg-[#161c28] bg-[#ffffff] dark:text-[#e2e8f0] text-[#1e293b] border-[#d4af37] dark:border-[#1e293b] shadow-[0_0_15px_rgba(212,175,55,0.15)]'
+          ? 'dark:bg-[#160f04] bg-[#f0e6d0] dark:text-[#e8d5b0] text-[#2a1f0f] border-[#c8a84b] font-chronicle shadow-[0_0_15px_rgba(200,168,75,0.12)]'
           : 'dark:bg-[#1C2320] bg-[#EBE4D4] dark:text-[#EBE6DB] text-[#161B18] dark:border-[#090C0A] border-[#1C201D]'
       }`}
     >
-      {/* ── Call of Cthulhu Tentacle Overlay ── */}
-      {gameSystem === 'coc' && (
-        <svg
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full pointer-events-none"
-          style={{ overflow: 'visible', zIndex: 0, position: 'absolute', top: 0, left: 0 }}
-          preserveAspectRatio="none"
-        >
-          <defs>
-            <linearGradient id="tGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%"   stopColor="#3B7A5A" stopOpacity="0.95" />
-              <stop offset="55%"  stopColor="#2A5C44" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#1F3A2E" stopOpacity="0.0"  />
-            </linearGradient>
-          </defs>
-
-          {tentacles.map((t) => {
-            const l = t.len;
-            const seg = l / 3;
-            const path = `M0,0 C${(seg*0.4).toFixed(1)},-${(seg*0.55).toFixed(1)} ${(seg*0.85).toFixed(1)},${(seg*0.45).toFixed(1)} ${seg.toFixed(1)},0 C${(seg*1.35).toFixed(1)},-${(seg*0.45).toFixed(1)} ${(seg*1.75).toFixed(1)},${(seg*0.55).toFixed(1)} ${(l*0.66).toFixed(1)},0 C${(l*0.78).toFixed(1)},-${(seg*0.38).toFixed(1)} ${(l*0.91).toFixed(1)},${(seg*0.28).toFixed(1)} ${l},0`;
-
-            const tx = t.edge === 'right'  ? '100%' : t.edge === 'left' ? '0%' : `${t.pct}%`;
-            const ty = t.edge === 'bottom' ? '100%' : t.edge === 'top'  ? '0%' : `${t.pct}%`;
-
-            return (
-              <g
-                key={t.id}
-                style={{
-                  transform: `translate(${tx}, ${ty}) rotate(${t.angle}deg)`,
-                  transformOrigin: `${tx} ${ty}`,
-                  transformBox: 'fill-box',
-                  animation: `${t.sway} ${t.dur} ${t.delay} ease-in-out infinite, tentacleFade ${t.dur} ${t.delay} ease-in-out infinite`,
-                }}
-              >
-                <path
-                  d={path}
-                  fill="none"
-                  stroke="url(#tGrad)"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  style={{ filter: 'drop-shadow(0 0 4px rgba(59,122,90,0.7))' }}
-                />
-                <path
-                  d={path}
-                  fill="none"
-                  stroke="rgba(140,220,180,0.15)"
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                />
-                {[0.22, 0.48, 0.72].map((frac, i) => (
-                  <circle
-                    key={i}
-                    cx={l * frac}
-                    cy={0}
-                    r={2.2 - frac}
-                    fill="rgba(42,107,96,0.55)"
-                    style={{ filter: 'drop-shadow(0 0 2px rgba(42,160,100,0.9))' }}
-                  />
-                ))}
-              </g>
-            );
-          })}
-        </svg>
-      )}
-
-      {/* ── Cyberpunk RED Glitch Border Glow Overlay ── */}
-      {gameSystem === 'cyberpunk' && (
-        <div className="absolute inset-0 border border-[#ffee00]/40 pointer-events-none rounded-sm animate-glitch" />
-      )}
-
-      {/* ── Pathfinder Ornate Gold Trim ── */}
-      {gameSystem === 'pf2e' && (
-        <div className="absolute inset-0 border border-[#d4af37]/30 pointer-events-none rounded-sm shadow-[inset_0_0_10px_rgba(212,175,55,0.1)]" />
-      )}
-
-      {/* All panel content sits above the decorative overlays */}
-      <div className="relative" style={{ zIndex: 1 }}>
+      {/* All panel content */}
+      <div className="relative space-y-4">
 
         {/* Console Title Bar */}
         <div className={`flex items-center justify-between pb-2.5 border-b-2 ${
           gameSystem === 'cyberpunk'
-            ? 'border-[#ffee00]/30'
+            ? 'border-[#1a2e4a]'
             : gameSystem === 'pf2e'
-            ? 'border-[#d4af37]/30'
+            ? 'dark:border-[#3d2e1a] border-[#c8a84b]/40'
             : 'dark:border-[#090C0A] border-[#1C201D]'
         }`}>
-          <div className="flex items-center gap-2">
-            <div className={`w-6 h-6 rounded-sm border-2 flex items-center justify-center font-bold shadow-retro-sm ${
+          <div className="flex items-center gap-2 min-w-0">
+            <div className={`w-6 h-6 rounded-sm border-2 flex items-center justify-center font-bold shadow-retro-sm shrink-0 ${
               gameSystem === 'cyberpunk'
-                ? 'bg-[#ffee00] text-[#0d0d0d] border-black'
+                ? 'bg-[#e60037] text-white border-[#00e5ff]'
                 : gameSystem === 'pf2e'
-                ? 'bg-[#d4af37] text-[#10141d] border-black'
+                ? 'bg-[#c8a84b] text-[#160f04] border-[#8b2020]'
                 : 'bg-[#E65A2B] text-white border-[#090C0A]'
             }`}>
               {gameSystem === 'cyberpunk' ? <Zap className="w-3.5 h-3.5" /> : gameSystem === 'pf2e' ? <Crown className="w-3.5 h-3.5" /> : <Dices className="w-3.5 h-3.5 stroke-[2.5]" />}
             </div>
-            <h2 className={`text-xs font-bold font-display uppercase tracking-wider ${
-              gameSystem === 'cyberpunk' ? 'text-[#ffee00]' : gameSystem === 'pf2e' ? 'text-[#d4af37]' : 'dark:text-[#F4EFE3] text-[#161B18]'
+            <h2 className={`text-xs font-bold uppercase tracking-wider truncate ${
+              gameSystem === 'cyberpunk' ? 'text-[#00e5ff]' : gameSystem === 'pf2e' ? 'text-[#c8a84b]' : 'font-display dark:text-[#F4EFE3] text-[#161B18]'
             }`}>
               {gameSystem === 'cyberpunk' ? 'CYBERPUNK EXPLODING CONSOLE' : gameSystem === 'pf2e' ? 'PATHFINDER D20 CONSOLE' : 'BAKELITE DICE CONSOLE'}
             </h2>
           </div>
-          <span className={`text-[10px] font-typewriter font-bold px-2 py-0.5 rounded-sm border uppercase ${
+          <span className={`text-[10px] font-typewriter font-bold px-2 py-0.5 rounded-sm border uppercase shrink-0 ${
             gameSystem === 'cyberpunk'
-              ? 'bg-[#161b22] text-[#00f0ff] border-[#00f0ff]/50'
+              ? 'bg-[#070d18] text-[#00e5ff] border-[#00e5ff]/50'
               : gameSystem === 'pf2e'
-              ? 'bg-[#10141d] text-[#d4af37] border-[#d4af37]/50'
+              ? 'dark:bg-[#0e0a02] bg-[#faf6ee] text-[#c8a84b] border-[#c8a84b]/50'
               : 'dark:bg-[#141816] bg-[#FAF6EE] text-[#D99F26] dark:border-[#2D3732] border-[#1C201D]'
           }`}>
             {gameSystem.toUpperCase()} ENGINE
@@ -281,9 +193,9 @@ export default function DiceConsole({
         {/* System Specific Roll Execution Box */}
         <div className={`p-3 rounded-sm border-2 space-y-3 shadow-retro-sm ${
           gameSystem === 'cyberpunk'
-            ? 'dark:bg-[#161b22] bg-[#f4f6f8] dark:border-[#21262d] border-[#d0d7de]'
+            ? 'dark:bg-[#070d18] bg-[#f1f5f9] dark:border-[#1a2e4a] border-[#cbd5e1]'
             : gameSystem === 'pf2e'
-            ? 'dark:bg-[#10141d] bg-[#f8f6f0] dark:border-[#1e293b] border-[#e2e8f0]'
+            ? 'dark:bg-[#0e0a02] bg-[#faf6ee] dark:border-[#3d2e1a] border-[#c8a84b]/40'
             : 'dark:bg-[#141816] bg-[#FAF6EE] dark:border-[#2D3732] border-[#1C201D]'
         }`}>
 
@@ -303,6 +215,7 @@ export default function DiceConsole({
                     accentColor="orange"
                     className="w-full"
                     inputClassName="text-sm font-bold"
+                    aria-label="Target Score Percentage"
                   />
                 </div>
 
@@ -313,6 +226,7 @@ export default function DiceConsole({
                   <select
                     value={cocModifier}
                     onChange={(e) => setCocModifier(e.target.value)}
+                    aria-label="Dice Modifier"
                     className="w-full dark:bg-[#1C2320] bg-[#EFEAD8] border-2 dark:border-[#2D3732] border-[#1C201D] focus:border-[#E65A2B] rounded-sm px-2 py-1.5 text-xs text-[#D99F26] font-bold font-typewriter"
                   >
                     <option value="normal">Normal Roll</option>
@@ -325,8 +239,9 @@ export default function DiceConsole({
               </div>
 
               <button
+                type="button"
                 onClick={handleRollCoC}
-                className="w-full py-2 bg-[#E65A2B] text-[#F4EFE3] font-bold font-display text-xs uppercase tracking-wider rounded-sm border-2 border-[#090C0A] shadow-retro-orange flex items-center justify-center gap-1.5 btn-retro cursor-pointer"
+                className="w-full min-h-[44px] py-2 bg-[#E65A2B] text-[#F4EFE3] font-bold font-display text-xs uppercase tracking-wider rounded-sm border-2 border-[#090C0A] shadow-retro-orange flex items-center justify-center gap-1.5 btn-retro cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>EXECUTE D100 CHECK</span>
@@ -339,25 +254,27 @@ export default function DiceConsole({
             <>
               <div className="grid grid-cols-2 gap-2.5 font-typewriter">
                 <div>
-                  <label className="text-[10px] text-[#ffee00] block mb-1 uppercase font-bold">
+                  <label htmlFor="cp-stat-skill" className="text-[10px] text-[#00e5ff] block mb-1 uppercase font-bold">
                     STAT + SKILL
                   </label>
                   <input
+                    id="cp-stat-skill"
                     type="number"
                     value={modifierInput}
                     onChange={(e) => setModifierInput(e.target.value)}
-                    className="w-full bg-[#0d0d0d] border-2 border-[#21262d] focus:border-[#ffee00] rounded-sm px-2 py-1.5 text-sm text-[#ffee00] font-bold font-typewriter"
+                    className="w-full dark:bg-[#040710] bg-white border-2 dark:border-[#1a2e4a] border-[#cbd5e1] focus:border-[#00e5ff] rounded-sm px-2 py-1.5 text-sm text-[#00e5ff] font-bold font-typewriter"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[10px] text-[#00f0ff] block mb-1 uppercase font-bold">
+                  <label htmlFor="cp-target-dv" className="text-[10px] text-[#94B4D1] block mb-1 uppercase font-bold">
                     TARGET DV
                   </label>
                   <select
+                    id="cp-target-dv"
                     value={targetInput}
                     onChange={(e) => setTargetInput(e.target.value)}
-                    className="w-full bg-[#0d0d0d] border-2 border-[#21262d] focus:border-[#00f0ff] rounded-sm px-2 py-1.5 text-xs text-[#00f0ff] font-bold font-typewriter"
+                    className="w-full dark:bg-[#040710] bg-white border-2 dark:border-[#1a2e4a] border-[#cbd5e1] focus:border-[#00e5ff] rounded-sm px-2 py-1.5 text-xs dark:text-[#c8d8e8] text-[#0f172a] font-bold font-typewriter"
                   >
                     <option value="9">DV 9 (Everyday)</option>
                     <option value="13">DV 13 (Simple)</option>
@@ -371,8 +288,9 @@ export default function DiceConsole({
               </div>
 
               <button
+                type="button"
                 onClick={handleRollCyberpunk}
-                className="w-full py-2 bg-[#ffee00] text-[#0d0d0d] font-bold font-display text-xs uppercase tracking-wider rounded-sm border-2 border-black shadow-[0_0_10px_rgba(255,238,0,0.4)] flex items-center justify-center gap-1.5 btn-retro cursor-pointer"
+                className="w-full min-h-[44px] py-2 bg-[#e60037] text-white font-bold text-xs uppercase tracking-wider rounded-sm border-2 border-[#00e5ff] shadow-[0_0_10px_rgba(230,0,55,0.35)] flex items-center justify-center gap-1.5 btn-retro cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5 fill-current" />
                 <span>EXECUTE 1D10 EXPLODING CHECK</span>
@@ -385,25 +303,27 @@ export default function DiceConsole({
             <>
               <div className="grid grid-cols-2 gap-2.5 font-typewriter">
                 <div>
-                  <label className="text-[10px] text-[#d4af37] block mb-1 uppercase font-bold">
+                  <label htmlFor="pf2e-skill-mod" className="text-[10px] text-[#c8a84b] block mb-1 uppercase font-bold">
                     Skill Modifier
                   </label>
                   <input
+                    id="pf2e-skill-mod"
                     type="number"
                     value={modifierInput}
                     onChange={(e) => setModifierInput(e.target.value)}
-                    className="w-full bg-[#10141d] border-2 border-[#1e293b] focus:border-[#d4af37] rounded-sm px-2 py-1.5 text-sm text-[#d4af37] font-bold font-typewriter"
+                    className="w-full dark:bg-[#160f04] bg-white border-2 dark:border-[#3d2e1a] border-[#c8a84b]/50 focus:border-[#c8a84b] rounded-sm px-2 py-1.5 text-sm text-[#c8a84b] font-bold font-typewriter"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[10px] text-[#3b82f6] block mb-1 uppercase font-bold">
+                  <label htmlFor="pf2e-target-dc" className="text-[10px] dark:text-[#C4A77D] text-[#7a6040] block mb-1 uppercase font-bold">
                     Target DC
                   </label>
                   <select
+                    id="pf2e-target-dc"
                     value={targetInput}
                     onChange={(e) => setTargetInput(e.target.value)}
-                    className="w-full bg-[#10141d] border-2 border-[#1e293b] focus:border-[#3b82f6] rounded-sm px-2 py-1.5 text-xs text-[#3b82f6] font-bold font-typewriter"
+                    className="w-full dark:bg-[#160f04] bg-white border-2 dark:border-[#3d2e1a] border-[#c8a84b]/50 focus:border-[#c8a84b] rounded-sm px-2 py-1.5 text-xs dark:text-[#e8d5b0] text-[#2a1f0f] font-bold font-typewriter"
                   >
                     <option value="10">DC 10 (Untrained/Trivial)</option>
                     <option value="15">DC 15 (Simple/Lvl 1)</option>
@@ -416,8 +336,9 @@ export default function DiceConsole({
               </div>
 
               <button
+                type="button"
                 onClick={handleRollPF2e}
-                className="w-full py-2 bg-[#d4af37] text-[#10141d] font-bold font-display text-xs uppercase tracking-wider rounded-sm border-2 border-black shadow-[0_0_10px_rgba(212,175,55,0.4)] flex items-center justify-center gap-1.5 btn-retro cursor-pointer"
+                className="w-full min-h-[44px] py-2 bg-[#c8a84b] text-[#160f04] font-bold text-xs uppercase tracking-wider rounded-sm border-2 border-[#8b2020] shadow-[0_0_10px_rgba(200,168,75,0.3)] flex items-center justify-center gap-1.5 btn-retro cursor-pointer"
               >
                 <Crown className="w-3.5 h-3.5 fill-current" />
                 <span>EXECUTE D20 CHECK (4 DEGREES)</span>
@@ -432,12 +353,13 @@ export default function DiceConsole({
           {[4, 6, 8, 10, 12, 20].map((sides) => (
             <button
               key={sides}
+              type="button"
               onClick={() => handleRollStandard(sides)}
-              className={`py-1 border-2 rounded-sm font-bold uppercase btn-retro text-center text-[11px] cursor-pointer ${
+              className={`py-1.5 border-2 rounded-sm font-bold uppercase btn-retro text-center text-[11px] cursor-pointer ${
                 gameSystem === 'cyberpunk'
-                  ? 'bg-[#161b22] text-[#f0f6fc] hover:bg-[#ffee00] hover:text-[#0d0d0d] border-[#21262d]'
+                  ? 'dark:bg-[#070d18] bg-[#f1f5f9] dark:text-[#c8d8e8] text-[#0f172a] hover:bg-[#00e5ff] hover:text-[#040710] dark:border-[#1a2e4a] border-[#cbd5e1]'
                   : gameSystem === 'pf2e'
-                  ? 'bg-[#10141d] text-[#e2e8f0] hover:bg-[#d4af37] hover:text-[#10141d] border-[#1e293b]'
+                  ? 'dark:bg-[#0e0a02] bg-[#faf6ee] dark:text-[#e8d5b0] text-[#2a1f0f] hover:bg-[#c8a84b] hover:text-[#160f04] dark:border-[#3d2e1a] border-[#c8a84b]/50'
                   : 'dark:bg-[#252E2A] bg-[#FAF6EE] hover:bg-[#D99F26] dark:text-[#EBE6DB] text-[#161B18] hover:text-[#141816] dark:border-[#090C0A] border-[#1C201D]'
               }`}
             >
@@ -449,40 +371,71 @@ export default function DiceConsole({
         {/* Teleprinter Roll History Log */}
         <div className={`space-y-2 pt-1 border-t-2 ${
           gameSystem === 'cyberpunk'
-            ? 'border-[#21262d]'
+            ? 'border-[#1a2e4a]'
             : gameSystem === 'pf2e'
-            ? 'border-[#1e293b]'
+            ? 'dark:border-[#3d2e1a] border-[#c8a84b]/40'
             : 'dark:border-[#090C0A] border-[#1C201D]'
         }`}>
-          <div className="flex items-center justify-between text-[11px] font-typewriter uppercase font-bold opacity-80">
+          <div className="flex items-center justify-between text-[11px] font-typewriter uppercase font-bold">
             <span>ROLL LOG ({diceLog.length})</span>
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={handleCopyLogs}
-                className="hover:text-[#ffee00] flex items-center gap-1 transition-colors cursor-pointer"
+                disabled={diceLog.length === 0}
+                className="hover:text-[#D99F26] disabled:opacity-40 flex items-center gap-1 transition-colors cursor-pointer"
                 title="Copy Roll Log"
+                aria-label="Copy roll log to clipboard"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'COPIED' : 'COPY'}</span>
               </button>
-              <button
-                onClick={onClearDiceLog}
-                className="hover:text-[#ff0055] flex items-center gap-1 transition-colors cursor-pointer"
-                title="Clear Log"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </button>
+              {confirmClearLog ? (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClearDiceLog();
+                      setConfirmClearLog(false);
+                    }}
+                    className="px-1.5 py-0.5 bg-[#E65A2B] text-[#F4EFE3] rounded-sm border border-[#090C0A] text-[10px] font-bold cursor-pointer"
+                  >
+                    CONFIRM
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClearLog(false)}
+                    className="px-1 py-0.5 dark:text-[#A8B2AC] text-[#5A6861] text-[10px] cursor-pointer"
+                  >
+                    CANCEL
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => diceLog.length > 0 && setConfirmClearLog(true)}
+                  disabled={diceLog.length === 0}
+                  className="hover:text-[#e60037] disabled:opacity-40 flex items-center gap-1 transition-colors cursor-pointer"
+                  title="Clear Log"
+                  aria-label="Clear roll log"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
           </div>
 
-          <div className="max-h-48 overflow-y-auto space-y-2 pr-1 font-typewriter">
+          <div
+            aria-live="polite"
+            className="max-h-48 overflow-y-auto space-y-2 pr-1 font-typewriter"
+          >
             {diceLog.length === 0 ? (
               <div className={`text-center py-4 text-xs uppercase rounded-sm border ${
                 gameSystem === 'cyberpunk'
-                  ? 'bg-[#161b22] border-[#21262d] text-[#8b949e]'
+                  ? 'dark:bg-[#070d18] bg-[#f1f5f9] dark:border-[#1a2e4a] border-[#cbd5e1] text-[#94B4D1]'
                   : gameSystem === 'pf2e'
-                  ? 'bg-[#10141d] border-[#1e293b] text-[#94a3b8]'
-                  : 'dark:text-[#5A6861] text-[#A8B2AC] dark:bg-[#141816] bg-[#FAF6EE] dark:border-[#2D3732] border-[#1C201D]'
+                  ? 'dark:bg-[#0e0a02] bg-[#faf6ee] dark:border-[#3d2e1a] border-[#c8a84b]/40 dark:text-[#C4A77D] text-[#7a6040]'
+                  : 'dark:text-[#A8B2AC] text-[#5A6861] dark:bg-[#141816] bg-[#FAF6EE] dark:border-[#2D3732] border-[#1C201D]'
               }`}>
                 No roll records printed yet.
               </div>
@@ -492,9 +445,9 @@ export default function DiceConsole({
                   key={log.id}
                   className={`p-2 rounded-sm border-2 text-xs flex items-center justify-between gap-2 shadow-retro-sm ${
                     gameSystem === 'cyberpunk'
-                      ? 'bg-[#161b22] border-[#21262d]'
+                      ? 'dark:bg-[#070d18] bg-[#f1f5f9] dark:border-[#1a2e4a] border-[#cbd5e1]'
                       : gameSystem === 'pf2e'
-                      ? 'bg-[#10141d] border-[#1e293b]'
+                      ? 'dark:bg-[#0e0a02] bg-[#faf6ee] dark:border-[#3d2e1a] border-[#c8a84b]/40'
                       : 'dark:bg-[#141816] bg-[#FAF6EE] dark:border-[#2D3732] border-[#1C201D]'
                   }`}
                 >
@@ -502,18 +455,20 @@ export default function DiceConsole({
                     <div className="text-[11px] font-bold flex items-center gap-1.5">
                       <span>{log.skillName}</span>
                       {log.targetValue && (
-                        <span className="text-[10px] opacity-70">({log.diceType} VS {log.targetValue})</span>
+                        <span className="text-[10px] opacity-80">({log.diceType} VS {log.targetValue})</span>
                       )}
                     </div>
                     {log.tensRolls && log.tensRolls.length > 1 && (
-                      <div className="text-[10px] opacity-70">
+                      <div className="text-[10px] opacity-80">
                         Tens: [{log.tensRolls.join(', ')}] ({log.modifier})
                       </div>
                     )}
                   </div>
 
                   <div className="text-right shrink-0">
-                    <div className="text-sm font-bold text-[#D99F26]">
+                    <div className={`text-sm font-bold ${
+                      gameSystem === 'cyberpunk' ? 'text-[#00e5ff]' : gameSystem === 'pf2e' ? 'text-[#c8a84b]' : 'text-[#D99F26]'
+                    }`}>
                       {log.finalRoll}
                     </div>
                     <span className={`text-[9px] font-bold px-1 py-0.2 rounded-sm border uppercase ${log.result.color}`}>
@@ -526,7 +481,7 @@ export default function DiceConsole({
           </div>
         </div>
 
-      </div>{/* /z-index content wrapper */}
+      </div>
     </div>
   );
 }

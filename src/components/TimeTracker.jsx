@@ -28,6 +28,7 @@ export default function TimeTracker({
   const [editDateStr, setEditDateStr] = useState(initialDateStr);
   const [editTimeStr, setEditTimeStr] = useState(initialTimeStr);
   const [editSeason, setEditSeason] = useState(timeState.season || 'Autumn');
+  const [dateError, setDateError] = useState('');
 
   const [showAddTimer, setShowAddTimer] = useState(false);
   const [newTimerName, setNewTimerName] = useState('');
@@ -35,13 +36,19 @@ export default function TimeTracker({
   const [newTimerDuration, setNewTimerDuration] = useState(15);
   const [newTimerUnit, setNewTimerUnit] = useState('minutes');
   const [newTimerCategory, setNewTimerCategory] = useState(gameSystem === 'cyberpunk' ? 'Cyberware' : gameSystem === 'pf2e' ? 'Spell' : 'Light');
+  const [timerError, setTimerError] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const dayName = daysOfWeek[currentDate.getDay()];
 
   const handleSaveDateTime = (e) => {
     e.preventDefault();
-    if (!editDateStr || !editTimeStr) return;
+    setDateError('');
+    if (!editDateStr || !editTimeStr) {
+      setDateError('Please enter both a valid date and time.');
+      return;
+    }
     try {
       const [y, m, d] = editDateStr.split('-').map(Number);
       const [hrs, mins] = editTimeStr.split(':').map(Number);
@@ -52,11 +59,12 @@ export default function TimeTracker({
       }
       setShowDateEditor(false);
     } catch {
-      alert('Invalid date or time specification.');
+      setDateError('Invalid date or time specification.');
     }
   };
 
   const handlePreset = (date, time, season) => {
+    setDateError('');
     setEditDateStr(date);
     setEditTimeStr(time);
     setEditSeason(season);
@@ -64,14 +72,18 @@ export default function TimeTracker({
 
   const handleCreateTimer = (e) => {
     e.preventDefault();
-    if (!newTimerName.trim()) return;
+    if (!newTimerName.trim()) {
+      setTimerError('Please enter a timer name.');
+      return;
+    }
+    setTimerError('');
 
     onAddTimer({
       id: `timer-${Date.now()}`,
       name: newTimerName.trim(),
       target: newTimerTarget,
-      durationMinutes: Number(newTimerDuration),
-      remainingMinutes: Number(newTimerDuration),
+      durationMinutes: Number(newTimerDuration) || 1,
+      remainingMinutes: Number(newTimerDuration) || 1,
       unit: newTimerUnit,
       category: newTimerCategory
     });
@@ -80,12 +92,27 @@ export default function TimeTracker({
     setShowAddTimer(false);
   };
 
+  const formatTimerRemaining = (t) => {
+    const val = t.remainingMinutes;
+    if (t.unit === 'rounds') return `${val} ${val === 1 ? 'round' : 'rounds'}`;
+    if (t.unit === 'hours') return `${val} ${val === 1 ? 'hr' : 'hrs'}`;
+    if (val >= 60) {
+      const h = Math.floor(val / 60);
+      const m = val % 60;
+      return m > 0 ? `${h}h ${m}m` : `${h}h`;
+    }
+    return `${val} min`;
+  };
+
+  const isCyber = gameSystem === 'cyberpunk';
+  const isPf2e = gameSystem === 'pf2e';
+
   return (
     <div className={`p-4 rounded-sm border-2 space-y-4 shadow-retro transition-colors duration-200 ${
-      gameSystem === 'cyberpunk'
-        ? 'dark:bg-[#0d1117] bg-[#ffffff] dark:text-[#f0f6fc] text-[#0d0d0d] border-[#ffee00] dark:border-[#21262d]'
-        : gameSystem === 'pf2e'
-        ? 'dark:bg-[#161c28] bg-[#ffffff] dark:text-[#e2e8f0] text-[#1e293b] border-[#d4af37] dark:border-[#1e293b]'
+      isCyber
+        ? 'dark:bg-[#040710] bg-[#f8fafc] dark:text-[#c8d8e8] text-[#0f172a] border-[#00e5ff] font-cyber'
+        : isPf2e
+        ? 'dark:bg-[#160f04] bg-[#f0e6d0] dark:text-[#e8d5b0] text-[#2a1f0f] border-[#c8a84b] font-chronicle'
         : 'dark:bg-[#1C2320] bg-[#EBE4D4] dark:text-[#EBE6DB] text-[#161B18] dark:border-[#090C0A] border-[#1C201D]'
     }`}>
       {/* Header - 1960s Chronometer Header */}
@@ -225,10 +252,15 @@ export default function TimeTracker({
           </div>
 
           <div className="flex justify-end gap-2 pt-2 border-t dark:border-[#2D3732] border-[#1C201D]">
+            {dateError && (
+              <p role="alert" className="text-[11px] text-[#E65A2B] font-bold mr-auto self-center">
+                {dateError}
+              </p>
+            )}
             <button
               type="button"
-              onClick={() => setShowDateEditor(false)}
-              className="px-2.5 py-1 text-[#A8B2AC] hover:text-[#EBE6DB] font-display uppercase font-bold text-xs"
+              onClick={() => { setShowDateEditor(false); setDateError(''); }}
+              className="px-2.5 py-1 dark:text-[#A8B2AC] text-[#5A6861] hover:text-[#EBE6DB] font-display uppercase font-bold text-xs"
             >
               Cancel
             </button>
@@ -243,7 +275,10 @@ export default function TimeTracker({
       )}
 
       {/* Date & Time Main Readout */}
-      <div className="grid grid-cols-2 gap-2.5 dark:bg-[#141816] bg-[#FAF6EE] p-3 rounded-sm border-2 dark:border-[#2D3732] border-[#1C201D] dark:text-[#EBE6DB] text-[#161B18] shadow-retro-sm">
+      <div
+        aria-live="polite"
+        className="grid grid-cols-2 gap-2.5 dark:bg-[#141816] bg-[#FAF6EE] p-3 rounded-sm border-2 dark:border-[#2D3732] border-[#1C201D] dark:text-[#EBE6DB] text-[#161B18] shadow-retro-sm"
+      >
         <div>
           <div className="text-[10px] font-typewriter font-bold dark:text-[#A8B2AC] text-[#5A6861] flex items-center gap-1 uppercase">
             <Calendar className="w-3 h-3 text-[#D99F26] stroke-[2.5]" />
@@ -266,7 +301,7 @@ export default function TimeTracker({
             {currentDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
           </div>
           <div className="text-[11px] dark:text-[#A8B2AC] text-[#5A6861] font-typewriter flex items-center gap-1 font-semibold">
-            <Sun className="w-3 h-3 text-[#2A6B60] stroke-[2.5]" />
+            <Sun className="w-3 h-3 dark:text-[#4DB6A3] text-[#2A6B60] stroke-[2.5]" />
             <span>{timeState.season || 'Autumn'}</span>
           </div>
         </div>
@@ -275,7 +310,7 @@ export default function TimeTracker({
       {/* Moon Phase Notice */}
       <div className="dark:bg-[#141816] bg-[#FAF6EE] p-2.5 rounded-sm border-2 dark:border-[#2D3732] border-[#1C201D] flex items-center justify-between text-xs font-typewriter dark:text-[#EBE6DB] text-[#161B18] shadow-retro-sm">
         <div className="flex items-center gap-2">
-          <Moon className="w-3.5 h-3.5 text-[#2A6B60] stroke-[2.5] shrink-0" />
+          <Moon className="w-3.5 h-3.5 dark:text-[#4DB6A3] text-[#2A6B60] stroke-[2.5] shrink-0" />
           <span className="dark:text-[#F4EFE3] text-[#161B18] font-bold">{moonInfo.phaseName}</span>
         </div>
         <span className="text-[10px] text-[#D99F26] font-bold">
@@ -341,16 +376,28 @@ export default function TimeTracker({
 
         {/* Add Timer Form */}
         {showAddTimer && (
-          <form onSubmit={handleCreateTimer} className="dark:bg-[#141816] bg-[#FAF6EE] p-3 rounded-sm border-2 dark:border-[#2D3732] border-[#1C201D] space-y-2 text-xs font-typewriter shadow-retro-sm">
+          <form onSubmit={handleCreateTimer} noValidate className="dark:bg-[#141816] bg-[#FAF6EE] p-3 rounded-sm border-2 dark:border-[#2D3732] border-[#1C201D] space-y-2 text-xs font-typewriter shadow-retro-sm">
             <div className="font-bold text-[#D99F26] text-xs uppercase">Add Countdown Record</div>
-            <input
-              type="text"
-              placeholder="Timer Designation (e.g. Lantern Oil)"
-              value={newTimerName}
-              onChange={(e) => setNewTimerName(e.target.value)}
-              className="w-full dark:bg-[#1C2320] bg-[#EFEAD8] border-2 dark:border-[#2D3732] border-[#1C201D] rounded-sm px-2.5 py-1 dark:text-[#EBE6DB] text-[#161B18] focus:outline-none focus:border-[#E65A2B]"
-              required
-            />
+            <div>
+              <label htmlFor="new-timer-name" className="text-[10px] dark:text-[#A8B2AC] text-[#5A6861] font-bold block mb-0.5 uppercase">
+                Timer Name
+              </label>
+              <input
+                id="new-timer-name"
+                type="text"
+                aria-label="Timer name"
+                placeholder="Timer Designation (e.g. Lantern Oil)"
+                value={newTimerName}
+                onChange={(e) => {
+                  setNewTimerName(e.target.value);
+                  if (timerError) setTimerError('');
+                }}
+                className="w-full dark:bg-[#1C2320] bg-[#EFEAD8] border-2 dark:border-[#2D3732] border-[#1C201D] rounded-sm px-2.5 py-1 dark:text-[#EBE6DB] text-[#161B18] focus:outline-none focus:border-[#E65A2B]"
+              />
+              {timerError && (
+                <p role="alert" className="text-[10px] text-[#E65A2B] font-bold mt-1">{timerError}</p>
+              )}
+            </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-[10px] dark:text-[#A8B2AC] text-[#5A6861] font-bold block mb-0.5 uppercase">Target Subject</label>
@@ -424,7 +471,7 @@ export default function TimeTracker({
 
         {/* Timers List */}
         {timers.length === 0 ? (
-          <div className="text-center py-3 text-xs dark:text-[#5A6861] text-[#A8B2AC] font-typewriter uppercase dark:bg-[#141816] bg-[#FAF6EE] rounded-sm border dark:border-[#2D3732] border-[#1C201D]">
+          <div className="text-center py-3 text-xs dark:text-[#A8B2AC] text-[#5A6861] font-typewriter uppercase dark:bg-[#141816] bg-[#FAF6EE] rounded-sm border dark:border-[#2D3732] border-[#1C201D]">
             No active timers running.
           </div>
         ) : (
@@ -441,29 +488,52 @@ export default function TimeTracker({
                       : 'dark:bg-[#141816] bg-[#FAF6EE] dark:border-[#2D3732] border-[#1C201D] dark:text-[#EBE6DB] text-[#161B18]'
                   }`}
                 >
-                  <div className="truncate">
-                    <div className="font-bold flex items-center gap-1.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold flex items-center gap-1.5 min-w-0">
                       {isExpired && <AlertTriangle className="w-3.5 h-3.5 text-[#E65A2B] shrink-0 stroke-[2.5]" />}
                       <span className="truncate">{t.name}</span>
                     </div>
-                    <div className="text-[10px] dark:text-[#A8B2AC] text-[#5A6861]">
+                    <div className="text-[10px] dark:text-[#A8B2AC] text-[#5A6861] break-words">
                       Target: {t.target} • {t.category}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className={`font-bold px-2 py-0.5 rounded-sm text-[10px] border ${
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className={`font-bold px-2 py-0.5 rounded-sm text-[10px] border whitespace-nowrap ${
                       isExpired ? 'bg-[#E65A2B] text-[#F4EFE3] border-[#090C0A]' : 'dark:bg-[#1C2320] bg-[#EFEAD8] text-[#D99F26] dark:border-[#2D3732] border-[#1C201D]'
                     }`}>
-                      {isExpired ? 'EXPIRED' : `${t.remainingMinutes} ${t.unit}`}
+                      {isExpired ? 'EXPIRED' : formatTimerRemaining(t)}
                     </span>
-                    <button
-                      onClick={() => onDeleteTimer(t.id)}
-                      className="dark:text-[#A8B2AC] text-[#5A6861] hover:text-[#E65A2B] p-0.5 transition-colors"
-                      title="Delete Timer"
-                      aria-label={`Delete timer ${t.name}`}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {confirmDeleteId === t.id ? (
+                      <div className="flex items-center gap-1 text-[10px]">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onDeleteTimer(t.id);
+                            setConfirmDeleteId(null);
+                          }}
+                          className="px-1.5 py-0.5 bg-[#E65A2B] text-[#F4EFE3] font-bold rounded-sm border border-[#090C0A] cursor-pointer"
+                        >
+                          DEL
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="px-1 py-0.5 dark:text-[#A8B2AC] text-[#5A6861] cursor-pointer"
+                        >
+                          NO
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(t.id)}
+                        className="dark:text-[#A8B2AC] text-[#5A6861] hover:text-[#E65A2B] p-1 transition-colors cursor-pointer"
+                        title="Delete Timer"
+                        aria-label={`Delete timer ${t.name}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               );
