@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, Shield, Heart, Zap, Sparkles, Trash2, FileText, Plus, X } from 'lucide-react';
 import { getStatBreakdown, getDerivedSecondaryStats, getMovementRate } from '../utils/cocRules';
 import SkillsSection from './SkillsSection';
@@ -18,6 +18,11 @@ export default function CharacterSheet({
   const [activeTab, setActiveTab] = useState('stats');
   const [showAddCustomCond, setShowAddCustomCond] = useState(false);
   const [newCustomCondName, setNewCustomCondName] = useState('');
+  const [confirmPurge, setConfirmPurge] = useState(false);
+
+  useEffect(() => {
+    setConfirmPurge(false);
+  }, [character?.id]);
   const sysConfig = GAME_SYSTEMS[gameSystem] || GAME_SYSTEMS.coc;
   const terms = sysConfig.terms || GAME_SYSTEMS.coc.terms;
 
@@ -30,7 +35,7 @@ export default function CharacterSheet({
       <div className="flex flex-col items-center justify-center h-full p-12 text-center text-[#A8B2AC] font-typewriter">
         <User className="w-14 h-14 stroke-[1.5] mb-3 text-[#D99F26] opacity-60" />
         <p className="text-sm font-bold uppercase tracking-wider">{terms.noDossierSelected}</p>
-        <p className="text-xs text-[#5A6861] mt-1">Select a record above or create a new entry.</p>
+        <p className="text-xs text-[#A8B2AC] mt-1">Select a record above or create a new entry.</p>
       </div>
     );
   }
@@ -169,12 +174,12 @@ export default function CharacterSheet({
         gameSystem === 'cyberpunk'
           ? 'bg-[#040710] border border-[#1a2e4a] border-l-[#00e5ff] border-l-2'
           : gameSystem === 'pf2e'
-          ? 'bg-[#160f04] border border-[#3d2e1a] border-t-[#c8a84b] border-t-2 rounded-sm'
+          ? 'bg-[#160f04] border border-[#3d2e1a] rounded-sm'
           : 'dark:bg-[#141816] bg-[#E3DAC8] dark:text-[#EBE6DB] text-[#161B18] dark:border-[#090C0A] border-[#1C201D] rounded-sm border-2 shadow-retro-sm'
       }`}>
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-3.5 min-w-0 flex-1">
           {/* Avatar Box */}
-          <div className={`w-11 h-11 flex items-center justify-center font-extrabold text-xl uppercase ${
+          <div className={`w-11 h-11 shrink-0 flex items-center justify-center font-extrabold text-xl uppercase ${
             gameSystem === 'cyberpunk'
               ? 'bg-[#e60037] text-white border border-[#00e5ff] font-cyber shadow-[0_0_10px_rgba(230,0,55,0.5)]'
               : gameSystem === 'pf2e'
@@ -183,21 +188,22 @@ export default function CharacterSheet({
           }`}>
             {character.name ? character.name.substring(0, 2) : 'CC'}
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
               <input
                 type="text"
+                aria-label="Character name"
                 value={character.name}
                 onChange={(e) => onUpdateCharacter({ ...character, name: e.target.value })}
-                className={`bg-transparent font-bold text-lg focus:outline-none px-1.5 py-0.5 border border-transparent ${
+                className={`bg-transparent font-bold text-lg focus:outline-none px-1.5 py-0.5 border border-transparent border-b dark:border-b-[#3D4B44] border-b-[#1C201D]/30 min-w-0 max-w-full ${
                   gameSystem === 'cyberpunk'
-                    ? 'font-cyber text-[#c8d8e8] focus:bg-[#040710] focus:border-[#00e5ff]'
+                    ? 'font-cyber text-[#c8d8e8] hover:border-b-[#00e5ff] focus:bg-[#040710] focus:border-[#00e5ff]'
                     : gameSystem === 'pf2e'
-                    ? 'font-chronicle text-[#e8d5b0] focus:bg-[#160f04] focus:border-[#c8a84b] rounded-sm'
-                    : 'font-display dark:text-[#F4EFE3] text-[#161B18] dark:focus:bg-[#1C2320] focus:bg-[#FAF6EE] focus:border-[#E65A2B] rounded-sm'
+                    ? 'font-chronicle text-[#e8d5b0] hover:border-b-[#c8a84b] focus:bg-[#160f04] focus:border-[#c8a84b] rounded-sm'
+                    : 'font-display dark:text-[#F4EFE3] text-[#161B18] hover:border-b-[#E65A2B] dark:focus:bg-[#1C2320] focus:bg-[#FAF6EE] focus:border-[#E65A2B] rounded-sm'
                 }`}
               />
-              <span className={`text-[10px] px-2 py-0.5 font-bold uppercase border ${
+              <span className={`shrink-0 text-[10px] px-2 py-0.5 font-bold uppercase border ${
                 gameSystem === 'cyberpunk'
                   ? 'font-cyber bg-[#e60037] text-white border-[#00e5ff]'
                   : gameSystem === 'pf2e'
@@ -207,7 +213,7 @@ export default function CharacterSheet({
                 {character.type === 'investigator' ? terms.playerTitle.toUpperCase() : character.type.toUpperCase()}
               </span>
             </div>
-            <div className={`flex items-center gap-3 text-xs mt-0.5 font-semibold ${
+            <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs mt-0.5 font-semibold ${
               gameSystem === 'cyberpunk' ? 'font-cyber text-[#4a6b8a]'
               : gameSystem === 'pf2e' ? 'font-typewriter text-[#7a6040]'
               : 'font-typewriter dark:text-[#A8B2AC] text-[#5A6861]'
@@ -216,26 +222,50 @@ export default function CharacterSheet({
               <span className="opacity-30">•</span>
               <span>AGE {character.age || 30}</span>
               <span className="opacity-30">•</span>
-              <span>MOV: <strong style={{
+              <span title="Movement Rate (squares/yards per round based on STR, SIZ, DEX, and Age)">MOV: <strong style={{
                 color: gameSystem === 'cyberpunk' ? '#00e5ff' : gameSystem === 'pf2e' ? '#c8a84b' : '#E65A2B'
               }}>{mov}</strong></span>
             </div>
           </div>
         </div>
 
-        <button
-          onClick={() => onDeleteCharacter(character.id)}
-          className={`text-xs font-bold uppercase flex items-center gap-1.5 border-2 px-3 py-1.5 cursor-pointer transition-all ${
-            gameSystem === 'cyberpunk'
-              ? 'font-cyber bg-[#040710] text-[#4a6b8a] border-[#1a2e4a] hover:border-[#e60037] hover:text-[#e60037]'
-              : gameSystem === 'pf2e'
-              ? 'font-chronicle bg-[#160f04] text-[#7a6040] border-[#3d2e1a] hover:border-[#8b2020] hover:text-[#8b2020] rounded-sm'
-              : 'font-display dark:text-[#A8B2AC] text-[#5A6861] hover:text-[#E65A2B] dark:border-[#2D3732] border-[#1C201D] hover:border-[#E65A2B] rounded-sm btn-retro dark:bg-[#1C2320] bg-[#FAF6EE]'
-          }`}
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-          <span>{terms.purgeDossier}</span>
-        </button>
+        {confirmPurge ? (
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                onDeleteCharacter(character.id);
+                setConfirmPurge(false);
+              }}
+              className="text-xs font-bold uppercase flex items-center gap-1 border-2 px-2.5 py-1.5 cursor-pointer transition-all bg-[#E65A2B] text-[#F4EFE3] border-[#090C0A] rounded-sm font-display"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Purge? Confirm</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmPurge(false)}
+              className="text-xs font-bold uppercase px-2.5 py-1.5 cursor-pointer border-2 dark:border-[#2D3732] border-[#1C201D] dark:text-[#A8B2AC] text-[#5A6861] dark:bg-[#1C2320] bg-[#FAF6EE] rounded-sm font-display"
+            >
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmPurge(true)}
+            className={`text-xs font-bold uppercase flex items-center gap-1.5 border-2 px-3 py-1.5 cursor-pointer transition-all shrink-0 ${
+              gameSystem === 'cyberpunk'
+                ? 'font-cyber bg-[#040710] text-[#4a6b8a] border-[#1a2e4a] hover:border-[#e60037] hover:text-[#e60037]'
+                : gameSystem === 'pf2e'
+                ? 'font-chronicle bg-[#160f04] text-[#7a6040] border-[#3d2e1a] hover:border-[#8b2020] hover:text-[#8b2020] rounded-sm'
+                : 'font-display dark:text-[#A8B2AC] text-[#5A6861] hover:text-[#E65A2B] dark:border-[#2D3732] border-[#1C201D] hover:border-[#E65A2B] rounded-sm btn-retro dark:bg-[#1C2320] bg-[#FAF6EE]'
+            }`}
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>{terms.purgeDossier}</span>
+          </button>
+        )}
       </div>
       )}
 
@@ -257,7 +287,10 @@ export default function CharacterSheet({
             gameSystem === 'cyberpunk' ? 'text-[#00e5ff]' : gameSystem === 'pf2e' ? 'text-[#c8a84b]' : 'text-[#E65A2B]'
           }`} /> {terms.vitalStatus}:
         </span>
-        {['majorWound', 'unconscious', 'dying', 'tempInsane', 'indefinitelyInsane'].map((condKey) => {
+        {(gameSystem === 'coc'
+          ? ['majorWound', 'unconscious', 'dying', 'tempInsane', 'indefinitelyInsane']
+          : ['majorWound', 'unconscious', 'dying']
+        ).map((condKey) => {
           const active = character.conditions?.[condKey];
           const effectiveThresh = majorWoundThreshold || Math.floor((character.hp?.max || 10) / 2);
           const label = condKey === 'majorWound' ? `${terms.majorWoundLabel || 'MAJOR WOUND'} (TH:${effectiveThresh})` : condKey.replace(/([A-Z])/g, ' $1').toUpperCase();
@@ -266,6 +299,7 @@ export default function CharacterSheet({
               key={condKey}
               type="button"
               onClick={() => toggleCondition(condKey)}
+              title={condKey === 'majorWound' ? 'Major Wound Threshold (TH = half of Max HP)' : undefined}
               className={`px-2.5 py-0.5 text-[11px] font-bold border transition-all cursor-pointer ${
                 gameSystem === 'cyberpunk'
                   ? `font-cyber ${ active ? 'bg-[#e60037] text-white border-[#00e5ff] shadow-[0_0_6px_rgba(230,0,55,0.5)]' : 'bg-[#040710] text-[#4a6b8a] border-[#1a2e4a] hover:border-[#e60037] hover:text-[#e60037]' }`
@@ -283,19 +317,26 @@ export default function CharacterSheet({
         {(character.customConditions || []).map((cond) => (
           <div
             key={cond.id}
-            onClick={() => toggleCustomCondition(cond.id)}
-            className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-typewriter font-bold border-2 transition-all rounded-sm cursor-pointer select-none ${
+            className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-typewriter font-bold border-2 transition-all rounded-sm select-none ${
               cond.active
                 ? 'bg-[#D99F26] text-[#141816] border-[#090C0A] shadow-retro-sm scale-105'
                 : 'dark:bg-[#1C2320] bg-[#FAF6EE] dark:text-[#A8B2AC] text-[#5A6861] dark:border-[#2D3732] border-[#1C201D] hover:border-[#D99F26]'
             }`}
           >
-            <span>{cond.active ? `[!] ${cond.name.toUpperCase()}` : cond.name.toUpperCase()}</span>
+            <button
+              type="button"
+              onClick={() => toggleCustomCondition(cond.id)}
+              aria-pressed={!!cond.active}
+              className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E65A2B] rounded-xs"
+            >
+              {cond.active ? `[!] ${cond.name.toUpperCase()}` : cond.name.toUpperCase()}
+            </button>
             <button
               type="button"
               onClick={(e) => removeCustomCondition(e, cond.id)}
               title="Remove custom condition"
-              className="p-0.5 hover:text-red-500 rounded-xs transition-colors"
+              aria-label={`Remove custom condition ${cond.name}`}
+              className="p-0.5 hover:text-red-500 rounded-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E65A2B]"
             >
               <X className="w-3 h-3 stroke-[3]" />
             </button>
@@ -352,11 +393,11 @@ export default function CharacterSheet({
 
       {/* ── Secondary Attributes Meter Row (hidden on non-sheet mobile pages) ── */}
       {(!mobileTab || mobileTab === 'sheet') && (
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* HP Meter */}
         <div className="dark:bg-[#141816] bg-[#FAF6EE] dark:text-[#EBE6DB] text-[#161B18] p-3 rounded-sm border-2 dark:border-[#090C0A] border-[#1C201D] space-y-1.5 shadow-retro-sm">
           <div className="flex items-center justify-between text-xs font-typewriter dark:text-[#A8B2AC] text-[#5A6861]">
-            <span className="flex items-center gap-1 font-bold text-[#2A6B60]">
+            <span className="flex items-center gap-1 font-bold dark:text-[#4DB6A3] text-[#1F544B]">
               <Heart className="w-3.5 h-3.5 stroke-[2.5]" /> HEALTH (HP)
             </span>
             <span className="font-bold">MAX: {maxHp}</span>
@@ -381,6 +422,23 @@ export default function CharacterSheet({
               className="w-full shrink"
               inputClassName="text-sm font-bold dark:text-[#A8B2AC] text-[#5A6861]"
             />
+          </div>
+          <div className="flex items-center gap-1 pt-0.5">
+            {[-5, -1, 1].map((delta) => (
+              <button
+                key={delta}
+                type="button"
+                onClick={() => {
+                  const cur = character.hp?.current ?? maxHp;
+                  const cap = (character.hp?.max ?? maxHp) * 2;
+                  handleSecondaryChange('hp', 'current', Math.max(0, Math.min(cap, cur + delta)));
+                }}
+                aria-label={`Adjust HP by ${delta > 0 ? `+${delta}` : delta}`}
+                className="flex-1 py-0.5 text-[11px] font-typewriter font-bold rounded-sm border dark:border-[#2D3732] border-[#1C201D] dark:bg-[#1C2320] bg-[#EFEAD8] dark:text-[#A8B2AC] text-[#5A6861] hover:border-[#4DB6A3] hover:text-[#4DB6A3] transition-colors cursor-pointer"
+              >
+                {delta > 0 ? `+${delta}` : delta}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -410,12 +468,29 @@ export default function CharacterSheet({
               Check
             </button>
           </div>
+          <div className="flex items-center gap-1 pt-0.5">
+            {[-5, -1, 1].map((delta) => (
+              <button
+                key={delta}
+                type="button"
+                onClick={() => {
+                  const cur = character.sanity?.current ?? 50;
+                  const cap = character.sanity?.max ?? maxSan;
+                  handleSecondaryChange('sanity', 'current', Math.max(0, Math.min(cap, cur + delta)));
+                }}
+                aria-label={`Adjust ${terms.sanityMeter} by ${delta > 0 ? `+${delta}` : delta}`}
+                className="flex-1 py-0.5 text-[11px] font-typewriter font-bold rounded-sm border dark:border-[#2D3732] border-[#1C201D] dark:bg-[#1C2320] bg-[#EFEAD8] dark:text-[#A8B2AC] text-[#5A6861] hover:border-[#D99F26] hover:text-[#D99F26] transition-colors cursor-pointer"
+              >
+                {delta > 0 ? `+${delta}` : delta}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Secondary Magic/Net Meter */}
         <div className="dark:bg-[#141816] bg-[#FAF6EE] dark:text-[#EBE6DB] text-[#161B18] p-3 rounded-sm border-2 dark:border-[#090C0A] border-[#1C201D] space-y-1.5 shadow-retro-sm">
           <div className="flex items-center justify-between text-xs font-typewriter dark:text-[#A8B2AC] text-[#5A6861]">
-            <span className="flex items-center gap-1 font-bold text-[#2A6B60]">
+            <span className="flex items-center gap-1 font-bold dark:text-[#4DB6A3] text-[#1F544B]">
               <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" /> {terms.magicMeter}
             </span>
             <span className="font-bold">MAX: {maxMp}</span>
@@ -562,12 +637,10 @@ export default function CharacterSheet({
                     inputClassName="text-lg font-bold"
                   />
 
-                  {gameSystem !== 'cyberpunk' && (
-                    <div className={`flex flex-col text-[11px] font-semibold text-right ${
-                      gameSystem === 'pf2e' ? 'font-typewriter text-[#7a6040]' : 'font-typewriter dark:text-[#A8B2AC] text-[#5A6861]'
-                    }`}>
-                      <span>1/2: <strong className={gameSystem === 'pf2e' ? 'text-[#c8a84b]' : 'dark:text-[#F4EFE3] text-[#161B18]'}>{breakdown.hard}</strong></span>
-                      <span>1/5: <strong className={gameSystem === 'pf2e' ? 'text-[#8b2020]' : 'text-[#D99F26]'}>{breakdown.extreme}</strong></span>
+                  {gameSystem === 'coc' && (
+                    <div className="flex flex-col text-[11px] font-semibold text-right font-typewriter dark:text-[#A8B2AC] text-[#5A6861]">
+                      <span title="Hard Success threshold (1/2 of characteristic)">1/2: <strong className="dark:text-[#F4EFE3] text-[#161B18]">{breakdown.hard}</strong></span>
+                      <span title="Extreme Success threshold (1/5 of characteristic)">1/5: <strong className="text-[#D99F26]">{breakdown.extreme}</strong></span>
                     </div>
                   )}
                   {gameSystem === 'cyberpunk' && (
@@ -641,7 +714,7 @@ export default function CharacterSheet({
               value={character.inventory || ''}
               onChange={(e) => onUpdateCharacter({ ...character, inventory: e.target.value })}
               className="w-full dark:bg-[#141816] bg-[#FAF6EE] dark:text-[#EBE6DB] text-[#161B18] border-2 dark:border-[#090C0A] border-[#1C201D] rounded-sm p-3 focus:outline-none focus:border-[#E65A2B] font-typewriter placeholder-[#A8B2AC]"
-              placeholder="Equipment, possessions, loot, cyberware, items..."
+              placeholder={gameSystem === 'cyberpunk' ? "Equipment, possessions, loot, cyberware, items..." : "Equipment, possessions, loot, items..."}
             />
           </div>
         </div>

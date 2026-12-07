@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { Crosshair, Plus, Dices, Trash2 } from 'lucide-react';
 import { getDamageBonusAndBuild } from '../utils/cocRules';
 import RetroNumberInput from './RetroNumberInput';
@@ -162,7 +163,7 @@ export default function WeaponsSection({
       {/* Weapons List */}
       <div className="space-y-2.5">
         {(!character.weapons || character.weapons.length === 0) ? (
-          <div className="text-center py-8 text-xs dark:text-[#5A6861] text-[#A8B2AC] font-typewriter uppercase dark:bg-[#141816] bg-[#FAF6EE] rounded-sm border-2 dark:border-[#090C0A] border-[#1C201D]">
+          <div className="text-center py-8 text-xs dark:text-[#A8B2AC] text-[#5A6861] font-typewriter uppercase dark:bg-[#141816] bg-[#FAF6EE] rounded-sm border-2 dark:border-[#090C0A] border-[#1C201D]">
             No armory items configured for this dossier.
           </div>
         ) : (
@@ -195,17 +196,19 @@ export default function WeaponsSection({
                   <div className="flex items-center gap-1.5 dark:bg-[#1C2320] bg-[#EFEAD8] px-2.5 py-1 rounded-sm border-2 dark:border-[#2D3732] border-[#1C201D] text-xs">
                     <span className="dark:text-[#A8B2AC] text-[#5A6861] text-[10px] font-bold">AMMO:</span>
                     <button
+                      type="button"
                       onClick={() => handleAmmoAdjust(w.id, -1)}
-                      aria-label="Decrease ammo"
-                      className="w-5 h-5 bg-[#252E2A] hover:bg-[#E65A2B] text-[#F4EFE3] rounded-sm flex items-center justify-center font-bold border border-[#090C0A]"
+                      aria-label={`Decrease ammo for ${w.name}`}
+                      className="min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[32px] bg-[#252E2A] hover:bg-[#E65A2B] text-[#F4EFE3] rounded-sm flex items-center justify-center font-bold border border-[#090C0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E65A2B] cursor-pointer"
                     >
                       -
                     </button>
                     <span className="text-[#D99F26] font-bold px-1.5">{w.ammoCurrent}/{w.ammoMax}</span>
                     <button
+                      type="button"
                       onClick={() => handleAmmoAdjust(w.id, 1)}
-                      aria-label="Increase ammo"
-                      className="w-5 h-5 bg-[#252E2A] hover:bg-[#2A6B60] text-[#F4EFE3] rounded-sm flex items-center justify-center font-bold border border-[#090C0A]"
+                      aria-label={`Increase ammo for ${w.name}`}
+                      className="min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[32px] bg-[#252E2A] hover:bg-[#4DB6A3] hover:text-[#141816] text-[#F4EFE3] rounded-sm flex items-center justify-center font-bold border border-[#090C0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4DB6A3] cursor-pointer"
                     >
                       +
                     </button>
