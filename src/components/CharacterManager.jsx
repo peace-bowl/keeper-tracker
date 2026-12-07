@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Plus, Search, Sparkles, Folder, Upload, Terminal, Crown } from 'lucide-react';
 import { DEFAULT_COC_SKILLS } from '../utils/cocRules';
 import { parsePdfInvestigator } from '../utils/pdfParser';
@@ -12,9 +12,59 @@ export default function CharacterManager({
   onAddCharacter
 }) {
   const pdfInputRef = useRef(null);
+  const modalRef = useRef(null);
+  const previouslyFocusedRef = useRef(null);
   const [filterType, setFilterType] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
+
+  useEffect(() => {
+    if (!showAddModal) return undefined;
+
+    previouslyFocusedRef.current = document.activeElement;
+    const modalEl = modalRef.current;
+    const focusableSelector =
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    if (modalEl) {
+      const focusable = modalEl.querySelectorAll(focusableSelector);
+      if (focusable.length > 0) {
+        focusable[0].focus();
+      }
+    }
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowAddModal(false);
+        return;
+      }
+
+      if (e.key === 'Tab' && modalEl) {
+        const focusable = Array.from(modalEl.querySelectorAll(focusableSelector));
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (previouslyFocusedRef.current && typeof previouslyFocusedRef.current.focus === 'function') {
+        previouslyFocusedRef.current.focus();
+      }
+    };
+  }, [showAddModal]);
   const sysConfig = GAME_SYSTEMS[gameSystem] || GAME_SYSTEMS.coc;
   const terms = sysConfig.terms || GAME_SYSTEMS.coc.terms;
 
@@ -133,11 +183,11 @@ export default function CharacterManager({
         gameSystem === 'cyberpunk'
           ? 'bg-[#040710] border border-[#1a2e4a] text-[#c8d8e8] font-cyber'
           : gameSystem === 'pf2e'
-          ? 'bg-[#160f04] border border-[#3d2e1a] border-t-2 border-t-[#c8a84b] text-[#e8d5b0] rounded-sm'
+          ? 'bg-[#160f04] border border-[#3d2e1a] text-[#e8d5b0] rounded-sm'
           : 'dark:bg-[#1C2320] bg-[#EBE4D4] dark:border-[#090C0A] border-[#1C201D] rounded-sm border-2 shadow-retro-sm'
       }`}>
         {/* Category Filters */}
-        <div className={`flex items-center gap-1 p-1 overflow-x-auto max-w-full no-scrollbar whitespace-nowrap ${
+        <div className={`flex flex-wrap items-center gap-1 p-1 max-w-full ${
           gameSystem === 'cyberpunk'
             ? 'bg-[#0d1520] border border-[#1a2e4a]'
             : gameSystem === 'pf2e'
@@ -173,8 +223,8 @@ export default function CharacterManager({
         </div>
 
         {/* Search Input */}
-        <div className="relative flex-1 min-w-[130px] max-w-xs">
-          <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 stroke-[2.5]" style={{
+        <div className="relative flex-1 min-w-[200px] sm:min-w-[230px] max-w-sm">
+          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 stroke-[2.5]" style={{
             color: gameSystem === 'cyberpunk' ? '#00e5ff' : gameSystem === 'pf2e' ? '#c8a84b' : sysConfig.accentAlt
           }} />
           <input
@@ -182,12 +232,12 @@ export default function CharacterManager({
             placeholder={terms.searchArchives}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className={`w-full pl-8 pr-3 py-1 text-xs focus:outline-none ${
+            className={`w-full pl-8 pr-3 py-1.5 text-xs focus:outline-none ${
               gameSystem === 'cyberpunk'
                 ? 'font-cyber bg-[#0d1520] border border-[#1a2e4a] focus:border-[#00e5ff] text-[#c8d8e8] placeholder-[#4a6b8a]'
                 : gameSystem === 'pf2e'
                 ? 'font-typewriter bg-[#1e1508] border border-[#3d2e1a] focus:border-[#c8a84b] text-[#e8d5b0] placeholder-[#7a6040] rounded-sm'
-                : 'font-typewriter dark:bg-[#141816] bg-[#FAF6EE] border-2 dark:border-[#2D3732] border-[#1C201D] focus:border-[#E65A2B] rounded-sm dark:text-[#EBE6DB] text-[#1C201D] placeholder-[#5A6861]'
+                : 'font-typewriter dark:bg-[#141816] bg-[#FAF6EE] border-2 dark:border-[#2D3732] border-[#1C201D] focus:border-[#E65A2B] rounded-sm dark:text-[#EBE6DB] text-[#1C201D] dark:placeholder-[#A8B2AC] placeholder-[#5A6861]'
             }`}
           />
         </div>
@@ -256,7 +306,7 @@ export default function CharacterManager({
                     : gameSystem === 'pf2e'
                     ? `font-chronicle rounded-t-sm ${
                         isSelected
-                          ? 'bg-[#1e1508] text-[#c8a84b] border border-[#c8a84b] border-t-2 border-t-[#c8a84b] font-bold shadow-[0_0_8px_rgba(200,168,75,0.25)]'
+                          ? 'bg-[#1e1508] text-[#c8a84b] border border-[#c8a84b] font-bold shadow-[0_0_8px_rgba(200,168,75,0.25)]'
                           : 'bg-[#160f04] text-[#7a6040] border border-[#3d2e1a] hover:text-[#c8a84b]'
                       }`
                     : `font-display rounded-t-md border-2 btn-retro ${
@@ -301,13 +351,18 @@ export default function CharacterManager({
 
       {/* Add Character Modal — System Specific */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+          ref={modalRef}
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
           
           {/* Cyberpunk RED Modal */}
           {gameSystem === 'cyberpunk' && (
             <form
               onSubmit={handleCreateCharacter}
-              className="cyber-panel bg-[#0d1520] border border-[#1a2e4a] border-l-4 border-l-[#00e5ff] p-6 w-full max-w-md space-y-4 shadow-[0_0_35px_rgba(0,229,255,0.25)] font-cyber animate-flicker"
+              className="cyber-panel bg-[#0d1520] border border-[#1a2e4a] p-6 w-full max-w-md space-y-4 shadow-[0_0_35px_rgba(0,229,255,0.25)] font-cyber animate-flicker"
             >
               <div className="flex items-center justify-between border-b border-[#1a2e4a] pb-3">
                 <h3 className="text-base font-bold text-[#e60037] font-cyber uppercase tracking-wider flex items-center gap-2">
@@ -396,7 +451,7 @@ export default function CharacterManager({
           {gameSystem === 'pf2e' && (
             <form
               onSubmit={handleCreateCharacter}
-              className="pf2e-panel bg-[#1e1508] border-2 border-[#3d2e1a] border-t-4 border-t-[#c8a84b] rounded-sm p-6 w-full max-w-md space-y-4 shadow-[0_0_35px_rgba(200,168,75,0.25)] font-sans"
+              className="pf2e-panel bg-[#1e1508] border-2 border-[#3d2e1a] rounded-sm p-6 w-full max-w-md space-y-4 shadow-[0_0_35px_rgba(200,168,75,0.25)] font-sans"
             >
               <div className="flex items-center justify-between border-b border-[#3d2e1a] pb-3">
                 <h3 className="text-base font-extrabold text-[#c8a84b] font-chronicle uppercase tracking-wider flex items-center gap-2">
