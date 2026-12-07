@@ -23,6 +23,13 @@ export default function MobileNav({ gameSystem = 'coc', tabs, activePage, onChan
     : gameSystem === 'pf2e'   ? 'font-chronicle'
     :                           'font-display';
 
+  const focusRingClass =
+    gameSystem === 'cyberpunk'
+      ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00e5ff]'
+      : gameSystem === 'pf2e'
+      ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#c8a84b]'
+      : 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E65A2B]';
+
   return (
     <nav
       className={`fixed bottom-0 inset-x-0 lg:hidden z-50 border-t-2 shadow-[0_-2px_16px_rgba(0,0,0,0.3)] ${containerClass}`}
@@ -35,11 +42,12 @@ export default function MobileNav({ gameSystem = 'coc', tabs, activePage, onChan
           const Icon = tab.icon;
           return (
             <button
+              type="button"
               key={tab.id}
               onClick={() => onChangePage(tab.id)}
               aria-label={tab.label}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center gap-0.5 py-2 flex-1 min-h-[52px] cursor-pointer transition-colors duration-150 select-none ${fontClass} ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-2 flex-1 min-h-[48px] cursor-pointer transition-colors duration-150 select-none ${fontClass} ${focusRingClass} ${
                 isActive ? '' : 'dark:text-[#A8B2AC] text-[#5A6861]'
               }`}
               style={isActive ? { color: activeColor } : {}}

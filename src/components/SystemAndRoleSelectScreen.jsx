@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { BookOpen, User, ChevronRight, Terminal, Crown, Skull, Wifi, Loader2, Search, X, AlertTriangle, UserCheck } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { GAME_SYSTEMS } from '../data/gameSystems';
@@ -14,6 +14,41 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
   const [isSearchingRoom, setIsSearchingRoom] = useState(false);
   const [searchError, setSearchError] = useState(null);
   const [foundRoomData, setFoundRoomData] = useState(null); // { roomCode, characters, system }
+  const modalCloseRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
+  useEffect(() => {
+    if (!foundRoomData) {
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus();
+        previousFocusRef.current = null;
+      }
+      return;
+    }
+
+    previousFocusRef.current = document.activeElement;
+    const focusTimer = setTimeout(() => {
+      modalCloseRef.current?.focus();
+    }, 0);
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setFoundRoomData(null);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(focusTimer);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [foundRoomData]);
+
+  const focusRingClass =
+    selectedSystem === 'cyberpunk'
+      ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00e5ff]'
+      : selectedSystem === 'pf2e'
+      ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8a84b]'
+      : 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E65A2B]';
 
   const handleSearchRoom = async (e) => {
     e.preventDefault();
@@ -24,7 +59,7 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
     }
 
     if (!FIREBASE_CONFIGURED || !db) {
-      setSearchError('Firebase is not configured yet. Set up your .env.local file to enable cloud sync.');
+      setSearchError('Cloud sync is not enabled on this server. Ask your Keeper for an exported campaign file, or play locally.');
       return;
     }
 
@@ -157,11 +192,12 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
             {/* Call of Cthulhu Button */}
             <button
+              type="button"
               onClick={() => setSelectedSystem('coc')}
-              className={`p-4 text-left transition-all duration-300 flex flex-col justify-between ${
+              className={`p-4 min-h-[44px] text-left transition-all duration-300 flex flex-col justify-between cursor-pointer ${focusRingClass} ${
                 selectedSystem === 'coc'
                   ? 'rounded-sm border-2 border-[#E65A2B] bg-[#1C2320] shadow-[0_0_15px_rgba(230,90,43,0.35)] translate-y-[-2px]'
-                  : 'rounded-sm border-2 border-[#2D3732] bg-[#141816] opacity-70 hover:opacity-100 hover:border-[#E65A2B]'
+                  : 'rounded-sm border-2 border-[#2D3732] bg-[#141816] opacity-75 hover:opacity-100 hover:border-[#E65A2B]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
@@ -180,11 +216,12 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
 
             {/* Cyberpunk RED Button */}
             <button
+              type="button"
               onClick={() => setSelectedSystem('cyberpunk')}
-              className={`p-4 text-left transition-all duration-300 flex flex-col justify-between ${
+              className={`p-4 min-h-[44px] text-left transition-all duration-300 flex flex-col justify-between cursor-pointer ${focusRingClass} ${
                 selectedSystem === 'cyberpunk'
-                  ? 'border border-[#e60037] border-l-4 border-l-[#00e5ff] bg-[#0d1520] shadow-[0_0_20px_rgba(0,229,255,0.15),0_0_40px_rgba(230,0,55,0.1)] translate-y-[-2px]'
-                  : 'border border-[#1a2e4a] border-l-2 border-l-[#00e5ff]/20 bg-[#060910] opacity-70 hover:opacity-100 hover:border-l-[#00e5ff] hover:border-[#1a2e4a]'
+                  ? 'border-2 border-[#00e5ff] bg-[#0d1520] shadow-[0_0_20px_rgba(0,229,255,0.2),0_0_30px_rgba(230,0,55,0.12)] translate-y-[-2px]'
+                  : 'border border-[#1a2e4a] bg-[#060910] opacity-75 hover:opacity-100 hover:border-[#00e5ff]/60'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
@@ -195,7 +232,7 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
               </div>
               <div>
                 <h3 className="font-cyber font-bold text-base uppercase text-[#e60037]">Cyberpunk RED</h3>
-                <p className="text-[11px] font-cyber text-[#4a6b8a] mt-1 leading-snug">
+                <p className="text-[11px] font-cyber text-[#94B4D1] mt-1 leading-snug">
                   High-tech street combat, Netrunning &amp; Cyberware.
                 </p>
               </div>
@@ -203,11 +240,12 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
 
             {/* Pathfinder 2e Button */}
             <button
+              type="button"
               onClick={() => setSelectedSystem('pf2e')}
-              className={`p-4 text-left transition-all duration-300 flex flex-col justify-between rounded-sm ${
+              className={`p-4 min-h-[44px] text-left transition-all duration-300 flex flex-col justify-between rounded-sm cursor-pointer ${focusRingClass} ${
                 selectedSystem === 'pf2e'
-                  ? 'border-2 border-t-4 border-[#c8a84b] bg-[#1e1508] shadow-[0_0_20px_rgba(200,168,75,0.2)] translate-y-[-2px]'
-                  : 'border border-[#3d2e1a] border-t-2 border-t-[#c8a84b]/30 bg-[#160f04] opacity-70 hover:opacity-100 hover:border-t-[#c8a84b] hover:border-[#3d2e1a]'
+                  ? 'border-2 border-[#c8a84b] bg-[#1e1508] shadow-[0_0_20px_rgba(200,168,75,0.2)] translate-y-[-2px]'
+                  : 'border border-[#3d2e1a] bg-[#160f04] opacity-75 hover:opacity-100 hover:border-[#c8a84b]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
@@ -218,7 +256,7 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
               </div>
               <div>
                 <h3 className="font-chronicle font-bold text-base uppercase text-[#c8a84b]">Pathfinder 2e</h3>
-                <p className="text-[11px] font-typewriter text-[#7a6040] mt-1 leading-snug">
+                <p className="text-[11px] font-typewriter text-[#C4A77D] mt-1 leading-snug">
                   High fantasy, 4 degrees of success &amp; 3-action economy.
                 </p>
               </div>
@@ -238,8 +276,9 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
 
             {/* GM / Keeper Role Card */}
             <button
+              type="button"
               onClick={() => onSelectGameAndRole(selectedSystem, 'keeper')}
-              className={`group relative text-left p-6 transition-all duration-300 cursor-pointer ${
+              className={`group relative text-left p-6 transition-all duration-300 cursor-pointer flex flex-col justify-between h-full ${focusRingClass} ${
                 selectedSystem === 'cyberpunk'
                   ? 'system-card-cyberpunk cyber-panel-red'
                   : selectedSystem === 'pf2e'
@@ -304,7 +343,7 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
               </div>
 
               <div
-                className={`mt-5 py-2.5 px-3 text-center font-bold text-xs uppercase tracking-wider border ${
+                className={`mt-5 py-2.5 px-3 min-h-[44px] flex items-center justify-center text-center font-bold text-xs uppercase tracking-wider border ${
                   selectedSystem === 'cyberpunk'
                     ? 'font-cyber bg-[#e60037] text-white border-[#00e5ff]/40 hover:shadow-[0_0_12px_rgba(230,0,55,0.6)]'
                     : selectedSystem === 'pf2e'
@@ -319,8 +358,9 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
 
             {/* Player / Investigator Role Card */}
             <button
+              type="button"
               onClick={() => onSelectGameAndRole(selectedSystem, 'investigator')}
-              className={`group relative text-left p-6 transition-all duration-300 cursor-pointer ${
+              className={`group relative text-left p-6 transition-all duration-300 cursor-pointer flex flex-col justify-between h-full ${focusRingClass} ${
                 selectedSystem === 'cyberpunk'
                   ? 'system-card-cyberpunk cyber-panel'
                   : selectedSystem === 'pf2e'
@@ -390,7 +430,7 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
               </div>
 
               <div
-                className={`mt-5 py-2.5 px-3 text-center font-bold text-xs uppercase tracking-wider border ${
+                className={`mt-5 py-2.5 px-3 min-h-[44px] flex items-center justify-center text-center font-bold text-xs uppercase tracking-wider border ${
                   selectedSystem === 'cyberpunk'
                     ? 'font-cyber bg-[#00e5ff] text-[#060910] border-[#e60037]/40 hover:shadow-[0_0_12px_rgba(0,229,255,0.5)]'
                     : selectedSystem === 'pf2e'
@@ -423,33 +463,34 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
                 : 'rounded-sm border-2 dark:border-[#2D3732] border-[#1C201D] dark:bg-[#1C2320] bg-[#EBE4D4]'
             }`}
           >
-            <div className="flex flex-col sm:flex-row items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <div className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider shrink-0 ${
-                selectedSystem === 'cyberpunk' ? 'font-cyber text-[#4a6b8a]'
-                : selectedSystem === 'pf2e' ? 'font-chronicle text-[#7a6040]'
+                selectedSystem === 'cyberpunk' ? 'font-cyber text-[#94B4D1]'
+                : selectedSystem === 'pf2e' ? 'font-chronicle text-[#C4A77D]'
                 : 'font-display dark:text-[#F4EFE3] text-[#1C201D]'
               }`}>
                 <Wifi className={`w-4 h-4 shrink-0 ${
                   selectedSystem === 'cyberpunk' ? 'text-[#00e5ff]'
                   : selectedSystem === 'pf2e' ? 'text-[#c8a84b]'
-                  : 'text-[#2A6B60]'
+                  : 'dark:text-[#4DB6A3] text-[#2A6B60]'
                 }`} />
-                <span>Room Code:</span>
+                <label htmlFor="join-room-code">Room Code:</label>
               </div>
 
               <input
+                id="join-room-code"
                 type="text"
                 value={roomCodeInput}
                 onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase().slice(0, 6))}
                 maxLength={6}
                 placeholder="EX: ABCD12"
-                className="w-full sm:w-44 px-3 py-2 font-typewriter text-center text-base tracking-[0.2em] font-bold uppercase dark:bg-[#141816] bg-[#FAF6EE] border-2 dark:border-[#2D3732] border-[#1C201D] rounded-sm dark:text-[#D99F26] text-[#E65A2B] focus:outline-none focus:ring-2 focus:ring-[#2A6B60]"
+                className={`w-full sm:flex-1 sm:max-w-xs min-h-[44px] px-3 py-2 font-typewriter text-center text-base tracking-[0.2em] font-bold uppercase dark:bg-[#141816] bg-[#FAF6EE] border-2 dark:border-[#2D3732] border-[#1C201D] rounded-sm dark:text-[#D99F26] text-[#E65A2B] ${focusRingClass}`}
               />
 
               <button
                 type="submit"
                 disabled={isSearchingRoom || roomCodeInput.trim().length !== 6}
-                className="w-full sm:w-auto px-5 py-2 bg-[#2A6B60] text-[#F4EFE3] font-display uppercase font-bold text-xs tracking-wider rounded-sm border-2 border-[#090C0A] btn-retro shadow-retro-sm flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                className={`w-full sm:w-auto min-h-[44px] px-5 py-2 bg-[#2A6B60] text-[#F4EFE3] font-display uppercase font-bold text-xs tracking-wider rounded-sm border-2 border-[#090C0A] btn-retro shadow-retro-sm flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed shrink-0 cursor-pointer ${focusRingClass}`}
               >
                 {isSearchingRoom ? (
                   <>
@@ -459,7 +500,7 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
                 ) : (
                   <>
                     <Search className="w-4 h-4 stroke-[2.5]" />
-                    <span>Find Room & Choose Character</span>
+                    <span>Find Room &amp; Choose Character</span>
                   </>
                 )}
               </button>
@@ -476,16 +517,21 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
         </div>
 
         {/* Footer */}
-        <p className={`text-[10px] opacity-50 uppercase tracking-widest text-center ${
+        <p className={`text-[10px] opacity-60 uppercase tracking-widest text-center leading-relaxed ${
           selectedSystem === 'cyberpunk' ? 'font-cyber' : selectedSystem === 'pf2e' ? 'font-chronicle' : 'font-typewriter'
         }`}>
-          Multi-System TTRPG Campaign Desk · Call of Cthulhu 7e · Cyberpunk RED · Pathfinder 2e
+          Multi-System TTRPG Campaign Desk · <span className="whitespace-nowrap">Call of Cthulhu 7e</span> · <span className="whitespace-nowrap">Cyberpunk RED</span> · <span className="whitespace-nowrap">Pathfinder 2e</span>
         </p>
       </div>
 
       {/* Choose Character Modal */}
       {foundRoomData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="room-modal-title"
+        >
           {/* Backdrop */}
           <div
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
@@ -497,14 +543,22 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-3.5 border-b-2 dark:border-[#2D3732] border-[#1C201D]">
               <div>
-                <span className="stamp-badge border-[#2A6B60] text-[#2A6B60] text-[10px]">ROOM {foundRoomData.roomCode}</span>
-                <h2 className="font-display font-extrabold uppercase tracking-wider text-base dark:text-[#F4EFE3] text-[#161B18] mt-0.5">
+                <span className="stamp-badge dark:border-[#4DB6A3] dark:text-[#4DB6A3] border-[#2A6B60] text-[#2A6B60] text-[10px]">
+                  ROOM {foundRoomData.roomCode}
+                </span>
+                <h2
+                  id="room-modal-title"
+                  className="font-display font-extrabold uppercase tracking-wider text-base dark:text-[#F4EFE3] text-[#161B18] mt-0.5"
+                >
                   Select Your Investigator to Follow
                 </h2>
               </div>
               <button
+                ref={modalCloseRef}
+                type="button"
                 onClick={() => setFoundRoomData(null)}
-                className="w-7 h-7 flex items-center justify-center rounded-sm dark:bg-[#252E2A] bg-[#EBE4D4] dark:border-[#090C0A] border-[#1C201D] border-2 btn-retro dark:text-[#A8B2AC] text-[#5A6861]"
+                aria-label="Close character selection modal"
+                className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-sm dark:bg-[#252E2A] bg-[#EBE4D4] dark:border-[#090C0A] border-[#1C201D] border-2 btn-retro dark:text-[#A8B2AC] text-[#5A6861] cursor-pointer ${focusRingClass}`}
               >
                 <X className="w-4 h-4 stroke-[2.5]" />
               </button>
@@ -513,14 +567,15 @@ export default function SystemAndRoleSelectScreen({ onSelectGameAndRole, onJoinR
             {/* Character Cards List */}
             <div className="p-4 space-y-3 overflow-y-auto flex-1">
               <p className="text-xs font-typewriter dark:text-[#A8B2AC] text-[#5A6861]">
-                Pick the character you are playing. Your dossier will stay synced with the Keeper's desk in real time.
+                Pick the character you are playing. Your dossier will stay synced with the Keeper&apos;s desk in real time.
               </p>
 
               {foundRoomData.characters.map((char) => (
                 <button
+                  type="button"
                   key={char.id}
                   onClick={() => handleSelectCharacterToFollow(char)}
-                  className="w-full text-left p-3.5 rounded-sm border-2 dark:border-[#2D3732] border-[#1C201D] dark:bg-[#252E2A] bg-[#EBE4D4] hover:border-[#2A6B60] transition-all btn-retro flex items-center justify-between group"
+                  className={`w-full min-h-[44px] text-left p-3.5 rounded-sm border-2 dark:border-[#2D3732] border-[#1C201D] dark:bg-[#252E2A] bg-[#EBE4D4] hover:border-[#4DB6A3] transition-all btn-retro flex items-center justify-between gap-2 group cursor-pointer ${focusRingClass}`}
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-sm bg-[#2A6B60] text-white flex items-center justify-center font-bold font-display uppercase border border-black shadow-retro-sm">
