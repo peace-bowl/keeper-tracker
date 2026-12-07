@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Sun, Moon, LogOut, Upload, Dices, RotateCcw, User, Brain, Swords, FileText } from 'lucide-react';
+import { Sun, Moon, LogOut, Upload, Dices, FilePlus, User, Brain, Swords, FileText, AlertTriangle, X } from 'lucide-react';
 import CharacterSheet from './CharacterSheet';
 import DiceConsole from './DiceConsole';
 import CheckRollModal from './CheckRollModal';
 import MobileNav from './MobileNav';
 import logoImg from '../assets/logo.png';
 import { parsePdfInvestigator } from '../utils/pdfParser';
+import { DEFAULT_COC_SKILLS } from '../utils/cocRules';
 import { useFirestoreInvestigatorSync } from '../utils/useFirebaseSync';
 import { GAME_SYSTEMS } from '../data/gameSystems';
 
@@ -41,6 +42,7 @@ export default function InvestigatorApp({ gameSystem = 'coc', theme, onToggleThe
   const [checkRollState, setCheckRollState] = useState({ isOpen: false, name: '', value: 50 });
   const [diceLog, setDiceLog] = useState([]);
   const [mobileInvPage, setMobileInvPage] = useState('sheet');
+  const [importError, setImportError] = useState(null);
 
   // Persist investigator with debounce + unload safety
   useEffect(() => {
@@ -94,26 +96,27 @@ export default function InvestigatorApp({ gameSystem = 'coc', theme, onToggleThe
   const handleImportPdf = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    setImportError(null);
     try {
       const inv = await parsePdfInvestigator(file);
       setInvestigator(inv);
     } catch (err) {
-      alert(err.message || 'Failed to parse PDF character sheet.');
+      setImportError(err.message || 'Failed to parse PDF character sheet.');
     }
     e.target.value = '';
   };
 
   const handleClearInvestigator = () => {
-    if (window.confirm('Clear your current investigator? This cannot be undone.')) {
-      setInvestigator(null);
+    setInvestigator(null);
+    try {
       localStorage.removeItem(INV_STORAGE_KEY);
-    }
+    } catch {}
   };
 
   const handleCreateBlank = () => {
     const blank = {
       id: `inv-${Date.now()}`,
-      name: 'New Investigator',
+      name: `New ${terms.playerTitle || 'Investigator'}`,
       occupation: 'Unknown',
       age: 30,
       sex: '',
@@ -122,11 +125,11 @@ export default function InvestigatorApp({ gameSystem = 'coc', theme, onToggleThe
       type: 'investigator',
       stats: { STR: 50, CON: 50, SIZ: 50, DEX: 50, APP: 50, INT: 60, POW: 50, EDU: 60 },
       hp: { current: 10, max: 10 },
-      san: { current: 50, max: 99 },
+      sanity: { current: 50, max: 99 },
       mp: { current: 10, max: 10 },
       luck: 50,
       conditions: { majorWound: false, unconscious: false, dying: false, tempInsane: false, indefinitelyInsane: false },
-      skills: [],
+      skills: DEFAULT_COC_SKILLS.map((s) => ({ name: s.name, value: s.base, checked: false })),
       weapons: [],
       gear: [],
       notes: '',
@@ -135,23 +138,39 @@ export default function InvestigatorApp({ gameSystem = 'coc', theme, onToggleThe
     setInvestigator(blank);
   };
 
-  return (
-    <div className="min-h-screen dark:bg-[#141816] bg-[#F5F1E6] bg-grid-1960s dark:text-[#EBE6DB] text-[#1C201D] flex flex-col font-sans selection:bg-[#E65A2B] selection:text-white transition-colors duration-200">
+  const focusRingClass =
+    gameSystem === 'cyberpunk'
+      ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00e5ff]'
+      : gameSystem === 'pf2e'
+      ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8a84b]'
+      : 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E65A2B]';
 
-      {/* Player Dossier Header */}
-      <header className={`border-b-2 px-2 py-1.5 sm:px-4 sm:py-2.5 flex items-center justify-between gap-1.5 sm:gap-4 sticky top-0 z-30 transition-colors ${
+  return (
+    <div
+      className={`min-h-screen flex flex-col transition-colors duration-200 ${
         gameSystem === 'cyberpunk'
-          ? 'bg-[#040710] text-[#c8d8e8] border-[#00e5ff] shadow-[0_2px_20px_rgba(0,229,255,0.15)] font-cyber'
+          ? 'font-cyber dark:bg-[#060910] bg-[#0a0d12] text-[#c8d8e8] bg-cyber-scanline'
           : gameSystem === 'pf2e'
-          ? 'dark:bg-[#160f04] bg-[#f0e6d0] dark:text-[#e8d5b0] text-[#2a1f0f] border-[#c8a84b] shadow-[0_2px_16px_rgba(200,168,75,0.12)]'
-          : 'dark:bg-[#1C2320] bg-[#EBE4D4] dark:border-[#090C0A] border-[#1C201D] dark:text-[#EBE6DB] text-[#1C201D] shadow-retro'
-      }`}>
+          ? 'font-sans dark:bg-[#120d07] bg-[#f7f0e4] dark:text-[#e8d5b0] text-[#2a1f0f] bg-pf2e-parchment'
+          : 'font-sans dark:bg-[#141816] bg-[#F5F1E6] bg-grid-1960s dark:text-[#EBE6DB] text-[#1C201D] selection:bg-[#E65A2B] selection:text-white'
+      }`}
+    >
+      {/* Player Dossier Header */}
+      <header
+        className={`border-b-2 px-2.5 py-1.5 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30 transition-colors ${
+          gameSystem === 'cyberpunk'
+            ? 'bg-[#040710] text-[#c8d8e8] border-[#00e5ff] shadow-[0_2px_20px_rgba(0,229,255,0.15)] font-cyber'
+            : gameSystem === 'pf2e'
+            ? 'dark:bg-[#160f04] bg-[#f0e6d0] dark:text-[#e8d5b0] text-[#2a1f0f] border-[#c8a84b] shadow-[0_2px_16px_rgba(200,168,75,0.12)]'
+            : 'dark:bg-[#1C2320] bg-[#EBE4D4] dark:border-[#090C0A] border-[#1C201D] dark:text-[#EBE6DB] text-[#1C201D] shadow-retro'
+        }`}
+      >
         {/* Brand */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
           <img
             src={logoImg}
             alt="TTRPG Desk Logo"
-            className={`w-7 h-7 sm:w-10 sm:h-10 object-cover border-2 ${
+            className={`w-7 h-7 sm:w-10 sm:h-10 object-cover border-2 shrink-0 ${
               gameSystem === 'cyberpunk'
                 ? 'rounded-none border-[#00e5ff] shadow-[0_0_8px_rgba(0,229,255,0.5)]'
                 : gameSystem === 'pf2e'
@@ -159,54 +178,72 @@ export default function InvestigatorApp({ gameSystem = 'coc', theme, onToggleThe
                 : 'rounded-sm dark:border-[#090C0A] border-[#1C201D] shadow-retro-sm'
             }`}
           />
-          <div>
-            <div className="flex items-center gap-1 sm:gap-2">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1 sm:gap-2 min-w-0">
               {gameSystem === 'cyberpunk' ? (
-                <span className="cyber-badge animate-flicker hidden sm:inline-block">{terms.playerTitle.toUpperCase()}</span>
+                <span className="cyber-badge animate-flicker hidden sm:inline-block shrink-0">{terms.playerTitle.toUpperCase()}</span>
               ) : gameSystem === 'pf2e' ? (
-                <span className="pf2e-badge hidden sm:inline-block">{terms.playerTitle.toUpperCase()}</span>
+                <span className="pf2e-badge hidden sm:inline-block shrink-0">{terms.playerTitle.toUpperCase()}</span>
               ) : (
-                <span className="stamp-badge border-[#2A6B60] text-[#2A6B60] text-[10px] hidden sm:inline-block">INVESTIGATOR</span>
+                <span className="stamp-badge dark:border-[#4DB6A3] dark:text-[#4DB6A3] border-[#2A6B60] text-[#2A6B60] text-[10px] hidden sm:inline-block shrink-0">
+                  INVESTIGATOR
+                </span>
               )}
-              <h1 className={`text-xs sm:text-sm font-extrabold tracking-wider uppercase ${
-                gameSystem === 'cyberpunk' ? 'font-cyber text-[#00e5ff]'
-                : gameSystem === 'pf2e' ? 'font-chronicle text-[#c8a84b]'
-                : 'font-display dark:text-[#F4EFE3] text-[#161B18]'
-              }`}>
-                MY {terms.dossierTitle.toUpperCase()}{' '}
-                <span className={`text-[9px] sm:text-[10px] px-1 py-0.5 border ${
+              <h1
+                className={`text-xs sm:text-sm font-extrabold tracking-wider uppercase truncate min-w-0 ${
                   gameSystem === 'cyberpunk'
-                    ? 'font-cyber bg-[#040710] border-[#00e5ff]/40 text-[#00e5ff]/70'
+                    ? 'font-cyber text-[#00e5ff]'
                     : gameSystem === 'pf2e'
-                    ? 'font-chronicle bg-[#160f04] border-[#c8a84b]/40 text-[#c8a84b]/70 rounded-sm'
-                    : 'font-typewriter bg-[#FAF6EE] dark:bg-[#141816] dark:text-[#D99F26] text-[#2A6B60] rounded-sm'
-                }`}>{sysConfig.version || '7E'}</span>
+                    ? 'font-chronicle text-[#c8a84b]'
+                    : 'font-display dark:text-[#F4EFE3] text-[#161B18]'
+                }`}
+              >
+                MY {terms.dossierTitle.toUpperCase()}{' '}
+                <span
+                  className={`text-[9px] sm:text-[10px] px-1 py-0.5 border ${
+                    gameSystem === 'cyberpunk'
+                      ? 'font-cyber bg-[#040710] border-[#00e5ff]/40 text-[#00e5ff]/80'
+                      : gameSystem === 'pf2e'
+                      ? 'font-chronicle bg-[#160f04] border-[#c8a84b]/40 text-[#c8a84b]/80 rounded-sm'
+                      : 'font-typewriter bg-[#FAF6EE] dark:bg-[#141816] dark:text-[#D99F26] text-[#2A6B60] rounded-sm'
+                  }`}
+                >
+                  {sysConfig.version || '7E'}
+                </span>
               </h1>
             </div>
           </div>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Theme Toggle */}
           <button
+            type="button"
             onClick={onToggleTheme}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-xs font-display uppercase font-bold tracking-wider dark:bg-[#252E2A] bg-[#FAF6EE] dark:text-[#D99F26] text-[#E65A2B] dark:border-[#090C0A] border-[#1C201D] border-2 btn-retro"
+            aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+            title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+            className={`flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[44px] sm:min-h-[38px] rounded-sm text-xs font-display uppercase font-bold tracking-wider dark:bg-[#252E2A] bg-[#FAF6EE] dark:text-[#D99F26] text-[#E65A2B] dark:border-[#090C0A] border-[#1C201D] border-2 btn-retro cursor-pointer ${focusRingClass}`}
           >
             {theme === 'dark' ? <Sun className="w-4 h-4 stroke-[2.5]" /> : <Moon className="w-4 h-4 stroke-[2.5]" />}
           </button>
 
           {/* Import PDF */}
-          <label className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-xs font-display uppercase font-bold tracking-wider cursor-pointer dark:bg-[#252E2A] bg-[#FAF6EE] dark:text-[#EBE6DB] text-[#1C201D] dark:border-[#090C0A] border-[#1C201D] border-2 btn-retro" title="Import PDF Character Sheet">
+          <label
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 min-h-[44px] sm:min-h-[38px] rounded-sm text-xs font-display uppercase font-bold tracking-wider cursor-pointer dark:bg-[#252E2A] bg-[#FAF6EE] dark:text-[#EBE6DB] text-[#1C201D] dark:border-[#090C0A] border-[#1C201D] border-2 btn-retro ${focusRingClass}`}
+            title="Import PDF Character Sheet"
+          >
             <Upload className="w-3.5 h-3.5 text-[#D99F26] stroke-[2.5]" />
             <span className="hidden sm:inline">Import PDF</span>
-            <input type="file" accept=".pdf" className="hidden" onChange={handleImportPdf} />
+            <input type="file" accept=".pdf" className="sr-only" onChange={handleImportPdf} />
           </label>
 
           {/* Switch Role */}
           <button
+            type="button"
             onClick={onChangeRole}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm text-xs font-display uppercase font-bold tracking-wider dark:bg-[#252E2A] bg-[#FAF6EE] dark:text-[#A8B2AC] text-[#5A6861] hover:text-[#E65A2B] dark:border-[#090C0A] border-[#1C201D] border-2 btn-retro"
+            aria-label="Change Role"
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 min-h-[44px] sm:min-h-[38px] rounded-sm text-xs font-display uppercase font-bold tracking-wider dark:bg-[#252E2A] bg-[#FAF6EE] dark:text-[#A8B2AC] text-[#5A6861] hover:text-[#E65A2B] dark:border-[#090C0A] border-[#1C201D] border-2 btn-retro cursor-pointer ${focusRingClass}`}
             title="Return to Role Selection"
           >
             <LogOut className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -214,6 +251,26 @@ export default function InvestigatorApp({ gameSystem = 'coc', theme, onToggleThe
           </button>
         </div>
       </header>
+
+      {importError && (
+        <div
+          role="alert"
+          className="bg-[#E65A2B] text-white px-4 py-2 flex items-center justify-between text-xs font-typewriter font-bold border-b-2 border-black"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>{importError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setImportError(null)}
+            aria-label="Dismiss import error"
+            className={`p-1 hover:bg-black/20 rounded cursor-pointer ${focusRingClass}`}
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Main Workspace */}
       {investigator ? (
@@ -293,17 +350,18 @@ export default function InvestigatorApp({ gameSystem = 'coc', theme, onToggleThe
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 items-center">
-            <label className="cursor-pointer flex items-center gap-2 px-5 py-2.5 bg-[#2A6B60] text-[#F4EFE3] font-display uppercase font-bold text-xs tracking-wider rounded-sm border-2 border-[#090C0A] btn-retro shadow-retro-sm">
+            <label className={`cursor-pointer flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] bg-[#2A6B60] text-[#F4EFE3] font-display uppercase font-bold text-xs tracking-wider rounded-sm border-2 border-[#090C0A] btn-retro shadow-retro-sm ${focusRingClass}`}>
               <Upload className="w-4 h-4 stroke-[2.5]" />
               <span>Import PDF Sheet</span>
-              <input type="file" accept=".pdf" className="hidden" onChange={handleImportPdf} />
+              <input type="file" accept=".pdf" className="sr-only" onChange={handleImportPdf} />
             </label>
 
             <button
+              type="button"
               onClick={handleCreateBlank}
-              className="flex items-center gap-2 px-5 py-2.5 dark:bg-[#252E2A] bg-[#EBE4D4] dark:text-[#EBE6DB] text-[#1C201D] font-display uppercase font-bold text-xs tracking-wider rounded-sm border-2 dark:border-[#2D3732] border-[#1C201D] btn-retro"
+              className={`flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] dark:bg-[#252E2A] bg-[#EBE4D4] dark:text-[#EBE6DB] text-[#1C201D] font-display uppercase font-bold text-xs tracking-wider rounded-sm border-2 dark:border-[#2D3732] border-[#1C201D] btn-retro cursor-pointer ${focusRingClass}`}
             >
-              <RotateCcw className="w-4 h-4 stroke-[2.5]" />
+              <FilePlus className="w-4 h-4 stroke-[2.5]" />
               <span>New Blank Dossier</span>
             </button>
           </div>

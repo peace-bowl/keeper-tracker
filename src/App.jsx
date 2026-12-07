@@ -29,6 +29,20 @@ const LOCAL_STORAGE_KEY = 'coc_7e_gm_dashboard_state_v1';
 const ROLE_STORAGE_KEY = 'coc_7e_selected_role';
 const SYSTEM_STORAGE_KEY = 'coc_7e_selected_game_system';
 
+const getCampaignStorageKey = (sys) =>
+  sys === 'coc' ? LOCAL_STORAGE_KEY : `${LOCAL_STORAGE_KEY}_${sys}`;
+
+const getDefaultCampaignForSystem = (sys) => {
+  const sampleChars = GAME_SYSTEMS[sys]?.sampleCharacters || INITIAL_CAMPAIGN.characters;
+  const sysName = GAME_SYSTEMS[sys]?.name;
+  return {
+    ...INITIAL_CAMPAIGN,
+    name: sys === 'coc' ? INITIAL_CAMPAIGN.name : `${sysName || 'TTRPG'} Campaign`,
+    characters: sampleChars,
+    timers: sys === 'coc' ? INITIAL_CAMPAIGN.timers : [],
+  };
+};
+
 export default function App() {
   // Game System: 'coc', 'cyberpunk', or 'pf2e'
   const [selectedGameSystem, setSelectedGameSystem] = useState(() => {
@@ -48,38 +62,46 @@ export default function App() {
     return null;
   });
 
+  const saveCampaignForSystem = useCallback((sys, data) => {
+    try {
+      localStorage.setItem(getCampaignStorageKey(sys), JSON.stringify(data));
+    } catch (err) {
+      console.error('Failed to save campaign to localStorage', err);
+    }
+  }, []);
+
+  const switchSystemCampaign = useCallback((fromSys, toSys, currentData) => {
+    saveCampaignForSystem(fromSys, currentData);
+    const { campaign: nextCampaign, warningMessage } = loadAndMigrateCampaign(
+      getCampaignStorageKey(toSys),
+      getDefaultCampaignForSystem(toSys)
+    );
+    if (warningMessage) {
+      setStorageNotice(warningMessage);
+    }
+    setCampaign(nextCampaign);
+    setActiveCharacterId(nextCampaign.characters?.[0]?.id || null);
+  }, [saveCampaignForSystem]);
+
   const handleSelectGameAndRole = (sys, role) => {
     try {
       localStorage.setItem(SYSTEM_STORAGE_KEY, sys);
       localStorage.setItem(ROLE_STORAGE_KEY, role);
     } catch {}
+    if (sys !== selectedGameSystem) {
+      switchSystemCampaign(selectedGameSystem, sys, campaign);
+    }
     setSelectedGameSystem(sys);
     setSelectedRole(role);
-
-    // If campaign character list is empty or doesn't match, load sample characters for that system
-    const sysDefaults = GAME_SYSTEMS[sys]?.sampleCharacters;
-    if (sysDefaults && (!campaign.characters || campaign.characters.length === 0)) {
-      setCampaign((prev) => ({
-        ...prev,
-        characters: sysDefaults
-      }));
-      setActiveCharacterId(sysDefaults[0]?.id || null);
-    }
   };
 
   const handleChangeGameSystem = (newSys) => {
+    if (newSys === selectedGameSystem) return;
     try {
       localStorage.setItem(SYSTEM_STORAGE_KEY, newSys);
     } catch {}
+    switchSystemCampaign(selectedGameSystem, newSys, campaign);
     setSelectedGameSystem(newSys);
-    const sysDefaults = GAME_SYSTEMS[newSys]?.sampleCharacters;
-    if (sysDefaults && sysDefaults.length > 0) {
-      setCampaign((prev) => ({
-        ...prev,
-        characters: sysDefaults
-      }));
-      setActiveCharacterId(sysDefaults[0]?.id || null);
-    }
   };
 
   const handleChangeRole = () => {
@@ -87,20 +109,29 @@ export default function App() {
     setSelectedRole(null);
   };
 
-  // Sync data-game-system attribute to HTML document root
+  // Sync data-game-system attribute and document.title
   useEffect(() => {
     try {
       document.documentElement.setAttribute('data-game-system', selectedGameSystem);
+      const sysName = GAME_SYSTEMS[selectedGameSystem]?.name || 'Tabletop Campaign Desk';
+      document.title = `${sysName} — Campaign Desk`;
     } catch {}
   }, [selectedGameSystem]);
+
+  // Scroll to top when entering Keeper or Investigator view
+  useEffect(() => {
+    if (selectedRole === 'keeper' || selectedRole === 'investigator') {
+      window.scrollTo(0, 0);
+    }
+  }, [selectedRole]);
 
   const [storageNotice, setStorageNotice] = useState(null);
 
   // Load initial campaign from localStorage with schema migration safety
   const [campaign, setCampaign] = useState(() => {
     const { campaign: loaded, warningMessage } = loadAndMigrateCampaign(
-      LOCAL_STORAGE_KEY,
-      INITIAL_CAMPAIGN
+      getCampaignStorageKey(selectedGameSystem),
+      getDefaultCampaignForSystem(selectedGameSystem)
     );
     if (warningMessage) {
       setTimeout(() => setStorageNotice(warningMessage), 0);
@@ -176,13 +207,7 @@ export default function App() {
 
   // Auto-save to LocalStorage with debounce + unload/visibility safety
   useEffect(() => {
-    const saveCampaign = () => {
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(campaign));
-      } catch (err) {
-        console.error('Failed to save campaign to localStorage', err);
-      }
-    };
+    const saveCampaign = () => saveCampaignForSystem(selectedGameSystem, campaign);
 
     const timer = setTimeout(saveCampaign, 400);
 
@@ -199,7 +224,7 @@ export default function App() {
       window.removeEventListener('beforeunload', handleFlushSave);
       document.removeEventListener('visibilitychange', handleFlushSave);
     };
-  }, [campaign]);
+  }, [campaign, selectedGameSystem, saveCampaignForSystem]);
 
   // Handle Time Advancement
   const handleAdvanceTime = (minutesToAdvance) => {
@@ -210,7 +235,15 @@ export default function App() {
     const newlyExpired = [];
 
     const updatedTimers = (campaign.timers || []).map((timer) => {
-      const remaining = timer.remainingMinutes - minutesToAdvance;
+      // 1 minute = 10 combat rounds (6s/round); hours are converted to minutes on creation,
+      // and legacy hour-unit timers are divided by 60.
+      const delta =
+        timer.unit === 'rounds'
+          ? minutesToAdvance * 10
+          : timer.unit === 'hours'
+          ? minutesToAdvance / 60
+          : minutesToAdvance;
+      const remaining = Number((timer.remainingMinutes - delta).toFixed(2));
       if (remaining <= 0 && timer.remainingMinutes > 0) {
         newlyExpired.push({ ...timer, remainingMinutes: 0 });
       }
@@ -246,9 +279,19 @@ export default function App() {
   };
 
   const handleAddTimer = (newTimer) => {
+    const normalizedTimer =
+      newTimer.unit === 'hours'
+        ? {
+            ...newTimer,
+            durationMinutes: (Number(newTimer.durationMinutes) || 0) * 60,
+            remainingMinutes: (Number(newTimer.remainingMinutes) || 0) * 60,
+            unit: 'minutes',
+          }
+        : newTimer;
+
     setCampaign((prev) => ({
       ...prev,
-      timers: [...(prev.timers || []), newTimer]
+      timers: [...(prev.timers || []), normalizedTimer]
     }));
   };
 
@@ -426,13 +469,12 @@ export default function App() {
   };
 
   const handleResetSampleData = () => {
-    if (window.confirm('Reset all campaign data to starter setup for active system?')) {
-      const sampleChars = GAME_SYSTEMS[selectedGameSystem]?.sampleCharacters || INITIAL_CAMPAIGN.characters;
-      const sampleCamp = { ...INITIAL_CAMPAIGN, characters: sampleChars };
-      setCampaign(sampleCamp);
-      setActiveCharacterId(sampleChars[0]?.id || null);
-      localStorage.removeItem(LOCAL_STORAGE_KEY);
-    }
+    const sampleCamp = getDefaultCampaignForSystem(selectedGameSystem);
+    setCampaign(sampleCamp);
+    setActiveCharacterId(sampleCamp.characters?.[0]?.id || null);
+    try {
+      localStorage.removeItem(getCampaignStorageKey(selectedGameSystem));
+    } catch {}
   };
 
   const activeCharacter = campaign.characters.find(c => c.id === activeCharacterId) || campaign.characters[0];
@@ -466,6 +508,7 @@ export default function App() {
 
   // Keeper / GM mode → full GM dashboard
   return (
+    <ErrorBoundary>
     <div className={`min-h-screen flex flex-col transition-colors duration-300 ${
       selectedGameSystem === 'cyberpunk'
         ? 'font-cyber dark:bg-[#060910] bg-[#0a0d12] dark:text-[#c8d8e8] text-[#c8d8e8] bg-cyber-scanline'
@@ -559,6 +602,7 @@ export default function App() {
               characters={campaign.characters}
               activeCharacterId={activeCharacterId}
               onSelectCharacter={setActiveCharacterId}
+              onUpdateCharacter={handleUpdateCharacter}
               onUpdateCombatant={handleUpdateCombatant}
               onNextTurn={handleNextTurn}
               onPrevTurn={handlePrevTurn}
@@ -628,6 +672,7 @@ export default function App() {
               characters={campaign.characters}
               activeCharacterId={activeCharacterId}
               onSelectCharacter={setActiveCharacterId}
+              onUpdateCharacter={handleUpdateCharacter}
               onUpdateCombatant={handleUpdateCombatant}
               onNextTurn={handleNextTurn}
               onPrevTurn={handlePrevTurn}
@@ -674,5 +719,6 @@ export default function App() {
         onChangePage={setMobileKeeperPage}
       />
     </div>
+    </ErrorBoundary>
   );
 }
