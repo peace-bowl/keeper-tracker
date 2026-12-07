@@ -170,14 +170,14 @@ export default function CharacterSheet({
       )}
       {/* ── Full Top Banner (hidden on non-sheet mobile pages) ── */}
       {(!mobileTab || mobileTab === 'sheet') && (
-      <div className={`flex flex-wrap items-center justify-between gap-4 p-4 ${
+      <div className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 ${
         gameSystem === 'cyberpunk'
           ? 'bg-[#040710] border border-[#1a2e4a] border-l-[#00e5ff] border-l-2'
           : gameSystem === 'pf2e'
           ? 'bg-[#160f04] border border-[#3d2e1a] rounded-sm'
           : 'dark:bg-[#141816] bg-[#E3DAC8] dark:text-[#EBE6DB] text-[#161B18] dark:border-[#090C0A] border-[#1C201D] rounded-sm border-2 shadow-retro-sm'
       }`}>
-        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+        <div className="flex items-start sm:items-center gap-3.5 w-full sm:w-auto sm:flex-1 min-w-0">
           {/* Avatar Box */}
           <div className={`w-11 h-11 shrink-0 flex items-center justify-center font-extrabold text-xl uppercase ${
             gameSystem === 'cyberpunk'
@@ -195,7 +195,7 @@ export default function CharacterSheet({
                 aria-label="Character name"
                 value={character.name}
                 onChange={(e) => onUpdateCharacter({ ...character, name: e.target.value })}
-                className={`bg-transparent font-bold text-lg focus:outline-none px-1.5 py-0.5 border border-transparent border-b dark:border-b-[#3D4B44] border-b-[#1C201D]/30 min-w-0 max-w-full ${
+                className={`bg-transparent font-bold text-lg focus:outline-none px-1.5 py-0.5 border border-transparent border-b dark:border-b-[#3D4B44] border-b-[#1C201D]/30 w-full sm:w-auto min-w-[120px] max-w-full ${
                   gameSystem === 'cyberpunk'
                     ? 'font-cyber text-[#c8d8e8] hover:border-b-[#00e5ff] focus:bg-[#040710] focus:border-[#00e5ff]'
                     : gameSystem === 'pf2e'
