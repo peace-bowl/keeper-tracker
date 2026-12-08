@@ -13,5 +13,27 @@ export default defineConfig({
     watch: {
       ignored: ['**/*.pdf', '**/*.png', '**/*.jpg', '**/dist/**']
     }
-  }
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+            },
+            {
+              name: 'vendor-firebase',
+              test: /node_modules[\\/](firebase|@firebase)[\\/]/,
+            },
+            {
+              name: 'vendor-pdf',
+              test: /node_modules[\\/](pdf-lib|@pdf-lib|pako)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
 })

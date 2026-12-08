@@ -12,17 +12,20 @@ import InvestigatorApp from './components/InvestigatorApp';
 import ErrorBoundary from './components/ErrorBoundary';
 import SyncModal from './components/SyncModal';
 import MobileNav from './components/MobileNav';
-import { AlertTriangle, X, Users, Dices, Clock, Swords } from 'lucide-react';
+import UtilityDock from './components/UtilityDock';
+import { AlertTriangle, X, Users, Dices, Clock, Swords, User } from 'lucide-react';
 import { INITIAL_CAMPAIGN } from './data/defaultCampaign';
 import { GAME_SYSTEMS } from './data/gameSystems';
 import { loadAndMigrateCampaign } from './utils/schemaMigration';
 import { useFirebaseSync } from './utils/useFirebaseSync';
+import { useDebouncedStorage } from './utils/useDebouncedStorage';
 
 const KEEPER_MOBILE_TABS = [
+  { id: 'sheet',   label: 'Sheet',   icon: User   },
   { id: 'roster',  label: 'Roster',  icon: Users  },
+  { id: 'combat',  label: 'Combat',  icon: Swords },
   { id: 'dice',    label: 'Dice',    icon: Dices  },
   { id: 'time',    label: 'Time',    icon: Clock  },
-  { id: 'combat',  label: 'Combat',  icon: Swords },
 ];
 
 const LOCAL_STORAGE_KEY = 'coc_7e_gm_dashboard_state_v1';
@@ -113,8 +116,8 @@ export default function App() {
   useEffect(() => {
     try {
       document.documentElement.setAttribute('data-game-system', selectedGameSystem);
-      const sysName = GAME_SYSTEMS[selectedGameSystem]?.name || 'Tabletop Campaign Desk';
-      document.title = `${sysName} — Campaign Desk`;
+      const sysName = GAME_SYSTEMS[selectedGameSystem]?.name || 'Campaign Desk';
+      document.title = `${sysName} · Campaign Desk`;
     } catch {}
   }, [selectedGameSystem]);
 
@@ -144,18 +147,33 @@ export default function App() {
   });
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
 
-  // Firestore remote update handler — stable reference via useCallback
-  const handleRemoteUpdate = useCallback((remoteData) => {
-    setCampaign((prev) => ({
-      ...prev,
-      ...remoteData,
-    }));
+  // Firestore remote update handler — merges only changed keys
+  const handleRemoteUpdate = useCallback((remotePatch) => {
+    if (!remotePatch || typeof remotePatch !== 'object') return;
+    const { gameSystem: _ignoredSys, ...campaignPatch } = remotePatch;
+    const keys = Object.keys(campaignPatch);
+    if (keys.length === 0) return;
+
+    setCampaign((prev) => {
+      let changed = false;
+      for (let i = 0; i < keys.length; i++) {
+        if (prev[keys[i]] !== campaignPatch[keys[i]]) {
+          changed = true;
+          break;
+        }
+      }
+      return changed ? { ...prev, ...campaignPatch } : prev;
+    });
   }, []);
 
   const { syncStatus, roomCode, setRoomCode } = useFirebaseSync(
     campaign,
     handleRemoteUpdate,
-    true /* isKeeper */
+    {
+      isKeeper: true,
+      enabled: selectedRole === 'keeper',
+      gameSystem: selectedGameSystem,
+    }
   );
 
   const [joinedInvestigator, setJoinedInvestigator] = useState(null);
@@ -174,10 +192,12 @@ export default function App() {
   };
 
   const [checkRollState, setCheckRollState] = useState({ isOpen: false, name: '', value: 50 });
+  const [isRosterOpen, setIsRosterOpen] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [activeDockTab, setActiveDockTab] = useState('combat');
   const [diceLog, setDiceLog] = useState([]);
   const [expiredTimers, setExpiredTimers] = useState([]);
-  const [mobileKeeperPage, setMobileKeeperPage] = useState('roster');
+  const [mobileKeeperPage, setMobileKeeperPage] = useState('sheet');
 
   const [theme, setTheme] = useState(() => {
     try {
@@ -205,26 +225,8 @@ export default function App() {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
   };
 
-  // Auto-save to LocalStorage with debounce + unload/visibility safety
-  useEffect(() => {
-    const saveCampaign = () => saveCampaignForSystem(selectedGameSystem, campaign);
-
-    const timer = setTimeout(saveCampaign, 400);
-
-    const handleFlushSave = () => {
-      clearTimeout(timer);
-      saveCampaign();
-    };
-
-    window.addEventListener('beforeunload', handleFlushSave);
-    document.addEventListener('visibilitychange', handleFlushSave);
-
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('beforeunload', handleFlushSave);
-      document.removeEventListener('visibilitychange', handleFlushSave);
-    };
-  }, [campaign, selectedGameSystem, saveCampaignForSystem]);
+  // Non-blocking auto-save to localStorage with idle scheduling + pagehide flush
+  useDebouncedStorage(getCampaignStorageKey(selectedGameSystem), campaign, 400);
 
   // Handle Time Advancement
   const handleAdvanceTime = (minutesToAdvance) => {
@@ -506,24 +508,19 @@ export default function App() {
     );
   }
 
-  // Keeper / GM mode → full GM dashboard
+  // Keeper / GM mode: 3-zone streamlined workspace
   return (
     <ErrorBoundary>
-    <div className={`min-h-screen flex flex-col transition-colors duration-300 ${
-      selectedGameSystem === 'cyberpunk'
-        ? 'font-cyber dark:bg-[#060910] bg-[#0a0d12] dark:text-[#c8d8e8] text-[#c8d8e8] bg-cyber-scanline'
-        : selectedGameSystem === 'pf2e'
-        ? 'font-sans dark:bg-[#120d07] bg-[#f7f0e4] dark:text-[#e8d5b0] text-[#2a1f0f] bg-pf2e-parchment'
-        : 'font-sans dark:bg-[#141816] bg-[#F5F1E6] bg-grid-1960s dark:text-[#EBE6DB] text-[#1C201D] selection:bg-[#E65A2B] selection:text-white'
-    }`}>
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Storage Migration / Fallback Warning Banner */}
       {storageNotice && (
-        <div className="bg-[#E65A2B] text-white px-4 py-2.5 flex items-center justify-between text-xs font-typewriter font-bold shadow-retro border-b-2 border-black">
+        <div className="bg-[var(--accent)] text-[var(--accent-fg)] px-4 py-2 flex items-center justify-between text-[13px] font-medium border-b border-[var(--border-subtle)]">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{storageNotice}</span>
           </div>
           <button
+            type="button"
             onClick={() => setStorageNotice(null)}
             aria-label="Dismiss warning notice"
             className="p-1 hover:bg-black/20 rounded cursor-pointer"
@@ -533,15 +530,22 @@ export default function App() {
         </div>
       )}
 
-      {/* App Header */}
+      {/* Single-line 52px App Header */}
       <Header
         gameSystem={selectedGameSystem}
         campaignName={campaign.name}
         timeState={campaign.timeState}
         theme={theme}
         onToggleTheme={handleToggleTheme}
-        onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+        isRosterOpen={isRosterOpen}
+        onToggleRoster={() => setIsRosterOpen((v) => !v)}
+        onToggleSidebar={() => setIsSidebarOpen((v) => !v)}
         isSidebarOpen={isSidebarOpen}
+        onOpenTimeTab={() => {
+          setIsSidebarOpen(true);
+          setActiveDockTab('time');
+          setMobileKeeperPage('time');
+        }}
         onExportCampaign={handleExportCampaign}
         onImportCampaign={handleImportCampaign}
         onImportPdfInvestigator={handleImportPdfInvestigator}
@@ -552,28 +556,29 @@ export default function App() {
         onOpenSync={() => setIsSyncModalOpen(true)}
       />
 
-      {/* ────────────────────────────────────────────────────────────────── */}
-      {/* MOBILE LAYOUT — below lg breakpoint, one page at a time                */}
-      {/* ────────────────────────────────────────────────────────────────── */}
-      <div className="flex-1 lg:hidden overflow-y-auto pb-16">
-        <div className="p-3 space-y-4">
+      {/* Mobile Layout (< lg): single focused view */}
+      <div className="flex-1 lg:hidden overflow-y-auto pb-20">
+        <div className="p-3 sm:p-4 max-w-3xl mx-auto">
+          {mobileKeeperPage === 'sheet' && (
+            <CharacterSheet
+              gameSystem={selectedGameSystem}
+              character={activeCharacter}
+              onUpdateCharacter={handleUpdateCharacter}
+              onDeleteCharacter={handleDeleteCharacter}
+              onTriggerRoll={handleTriggerRoll}
+            />
+          )}
           {mobileKeeperPage === 'roster' && (
-            <>
-              <CharacterManager
-                gameSystem={selectedGameSystem}
-                characters={campaign.characters}
-                activeCharacterId={activeCharacterId}
-                onSelectCharacter={setActiveCharacterId}
-                onAddCharacter={handleAddCharacter}
-              />
-              <CharacterSheet
-                gameSystem={selectedGameSystem}
-                character={activeCharacter}
-                onUpdateCharacter={handleUpdateCharacter}
-                onDeleteCharacter={handleDeleteCharacter}
-                onTriggerRoll={handleTriggerRoll}
-              />
-            </>
+            <CharacterManager
+              gameSystem={selectedGameSystem}
+              characters={campaign.characters}
+              activeCharacterId={activeCharacterId}
+              onSelectCharacter={(id) => {
+                setActiveCharacterId(id);
+                setMobileKeeperPage('sheet');
+              }}
+              onAddCharacter={handleAddCharacter}
+            />
           )}
           {mobileKeeperPage === 'dice' && (
             <DiceConsole
@@ -601,7 +606,10 @@ export default function App() {
               combatState={campaign.combat || { round: 1, activeTurnIndex: 0, combatants: [] }}
               characters={campaign.characters}
               activeCharacterId={activeCharacterId}
-              onSelectCharacter={setActiveCharacterId}
+              onSelectCharacter={(id) => {
+                setActiveCharacterId(id);
+                setMobileKeeperPage('sheet');
+              }}
               onUpdateCharacter={handleUpdateCharacter}
               onUpdateCombatant={handleUpdateCombatant}
               onNextTurn={handleNextTurn}
@@ -615,24 +623,21 @@ export default function App() {
         </div>
       </div>
 
-      {/* ────────────────────────────────────────────────────────────────── */}
-      {/* DESKTOP LAYOUT — lg and above, unchanged 12-col grid                     */}
-      {/* ────────────────────────────────────────────────────────────────── */}
-      <main className="hidden lg:grid flex-1 p-3 sm:p-4 max-w-[1800px] w-full mx-auto grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left / Center Main Pane: Character Sheet Manager */}
-        <section className={`space-y-4 transition-all ${
-          isSidebarOpen ? 'lg:col-span-8 xl:col-span-8' : 'lg:col-span-12'
-        }`}>
-          {/* Character Manager Tab Bar */}
-          <CharacterManager
-            gameSystem={selectedGameSystem}
-            characters={campaign.characters}
-            activeCharacterId={activeCharacterId}
-            onSelectCharacter={setActiveCharacterId}
-            onAddCharacter={handleAddCharacter}
-          />
+      {/* Desktop 3-Zone Workspace (>= lg) */}
+      <main className="hidden lg:flex flex-1 max-w-[1800px] w-full mx-auto px-4 py-4 gap-4 items-start">
+        {isRosterOpen && (
+          <aside className="w-[250px] xl:w-[270px] shrink-0 sticky top-[68px] max-h-[calc(100vh-84px)] flex flex-col">
+            <CharacterManager
+              gameSystem={selectedGameSystem}
+              characters={campaign.characters}
+              activeCharacterId={activeCharacterId}
+              onSelectCharacter={setActiveCharacterId}
+              onAddCharacter={handleAddCharacter}
+            />
+          </aside>
+        )}
 
-          {/* Active Character Sheet Interface */}
+        <section className="flex-1 min-w-0 world-panel overflow-hidden">
           <CharacterSheet
             gameSystem={selectedGameSystem}
             character={activeCharacter}
@@ -642,20 +647,15 @@ export default function App() {
           />
         </section>
 
-        {/* Right Collapsible Side Panel */}
         {isSidebarOpen && (
-          <aside className="lg:col-span-4 xl:col-span-4 space-y-4">
-            {/* Multi-System Dice Console */}
-            <DiceConsole
+          <aside className="w-[360px] xl:w-[390px] shrink-0 sticky top-[68px] max-h-[calc(100vh-84px)] flex flex-col">
+            <UtilityDock
               gameSystem={selectedGameSystem}
+              activeTab={activeDockTab}
+              onChangeTab={setActiveDockTab}
               diceLog={diceLog}
               onAddDiceLog={(entry) => setDiceLog((prev) => [entry, ...prev])}
               onClearDiceLog={() => setDiceLog([])}
-            />
-
-            {/* Time & Calendar Widget */}
-            <TimeTracker
-              gameSystem={selectedGameSystem}
               timeState={campaign.timeState}
               timers={campaign.timers || []}
               characters={campaign.characters}
@@ -663,13 +663,7 @@ export default function App() {
               onSetDateTime={handleSetDateTime}
               onAddTimer={handleAddTimer}
               onDeleteTimer={handleDeleteTimer}
-            />
-
-            {/* Multi-System Combat Initiative Tracker */}
-            <CombatTracker
-              gameSystem={selectedGameSystem}
               combatState={campaign.combat || { round: 1, activeTurnIndex: 0, combatants: [] }}
-              characters={campaign.characters}
               activeCharacterId={activeCharacterId}
               onSelectCharacter={setActiveCharacterId}
               onUpdateCharacter={handleUpdateCharacter}
@@ -685,9 +679,9 @@ export default function App() {
         )}
       </main>
 
-      {/* Pop-up Check Roll Modal */}
       <CheckRollModal
         gameSystem={selectedGameSystem}
+        characterName={activeCharacter?.name}
         isOpen={checkRollState.isOpen}
         onClose={() => setCheckRollState((prev) => ({ ...prev, isOpen: false }))}
         targetSkillName={checkRollState.name}
@@ -695,14 +689,12 @@ export default function App() {
         onAddDiceLog={(entry) => setDiceLog((prev) => [entry, ...prev])}
       />
 
-      {/* Expired Timer Notification Modal */}
       <TimerAlertModal
         expiredTimers={expiredTimers}
         onDismiss={handleDismissTimerAlert}
         onExtend={handleExtendTimer}
       />
 
-      {/* Sync Room Code Modal */}
       <SyncModal
         isOpen={isSyncModalOpen}
         onClose={() => setIsSyncModalOpen(false)}
@@ -711,9 +703,7 @@ export default function App() {
         syncStatus={syncStatus}
       />
 
-      {/* Mobile Bottom Navigation */}
       <MobileNav
-        gameSystem={selectedGameSystem}
         tabs={KEEPER_MOBILE_TABS}
         activePage={mobileKeeperPage}
         onChangePage={setMobileKeeperPage}

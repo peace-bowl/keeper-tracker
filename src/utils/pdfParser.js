@@ -1,5 +1,67 @@
 import { PDFDocument } from 'pdf-lib';
 
+const STANDARD_SKILL_MAP = {
+  Skill_Accounting: 'Accounting',
+  Skill_Anthropology: 'Anthropology',
+  Skill_Appraise: 'Appraise',
+  Skill_Archaeology: 'Archaeology',
+  Skill_Charm: 'Charm',
+  Skill_Climb: 'Climb',
+  Skill_Credit: 'Credit Rating',
+  Skill_Cthulhu: 'Cthulhu Mythos',
+  Skill_Disguise: 'Disguise',
+  Skill_Dodge: 'Dodge',
+  Skill_Drive: 'Drive Auto',
+  Skill_ElecRepair: 'Electrical Repair',
+  Skill_FastTalk: 'Fast Talk',
+  Skill_Fighting: 'Fighting (Brawl)',
+  Skill_FireArmsHandguns: 'Firearms (Handgun)',
+  Skill_FireArmsRifles: 'Firearms (Rifle/Shotgun)',
+  Skill_FirstAid: 'First Aid',
+  Skill_History: 'History',
+  Skill_Intimidate: 'Intimidate',
+  Skill_Jump: 'Jump',
+  Skill_Law: 'Law',
+  Skill_LibraryUse: 'Library Use',
+  Skill_Listen: 'Listen',
+  Skill_Locksmith: 'Locksmith',
+  Skill_MechRepair: 'Mechanical Repair',
+  Skill_Medicine: 'Medicine',
+  Skill_NaturalWorld: 'Natural World',
+  Skill_Navigate: 'Navigate',
+  Skill_Occult: 'Occult',
+  Skill_Persuade: 'Persuade',
+  Skill_Psychoanalysis: 'Psychoanalysis',
+  Skill_Psychology: 'Psychology',
+  Skill_Ride: 'Ride',
+  Skill_Sleight: 'Sleight of Hand',
+  Skill_SpotHidden: 'Spot Hidden',
+  Skill_Stealth: 'Stealth',
+  Skill_Survival0: 'Survival',
+  Skill_Swim: 'Swim',
+  Skill_Throw: 'Throw',
+  Skill_Track: 'Track',
+};
+
+const STANDARD_SKILL_ENTRIES = Object.entries(STANDARD_SKILL_MAP);
+
+const DYNAMIC_SKILL_DEFS = [
+  { key: 'Skill_OwnLanguage', defKey: 'SkillDef_OwnLanguage', defaultName: 'Language (Own)' },
+  { key: 'Skill_OtherLanguage0', defKey: 'SkillDef_OtherLanguage0', defaultName: 'Language (Other)' },
+  { key: 'Skill_OtherLanguage1', defKey: 'SkillDef_OtherLanguage1', defaultName: 'Language (Other)' },
+  { key: 'Skill_OtherLanguage2', defKey: 'SkillDef_OtherLanguage2', defaultName: 'Language (Other)' },
+  { key: 'Skill_ArtCraft0', defKey: 'SkillDef_ArtCraft0', defaultName: 'Art / Craft' },
+  { key: 'Skill_ArtCraft1', defKey: 'SkillDef_ArtCraft1', defaultName: 'Art / Craft' },
+  { key: 'Skill_Fighting0', defKey: 'SkillDef_Fighting0', defaultName: 'Fighting' },
+  { key: 'Skill_Fighting1', defKey: 'SkillDef_Fighting1', defaultName: 'Fighting' },
+  { key: 'Skill_Pilot0', defKey: 'SkillDef_Pilot0', defaultName: 'Pilot' },
+  { key: 'Skill_Science0', defKey: 'SkillDef_Science0', defaultName: 'Science' },
+  { key: 'Skill_Science1', defKey: 'SkillDef_Science1', defaultName: 'Science' },
+  { key: 'Skill_Custom0', defKey: 'SkillDef_Custom0', defaultName: 'Custom Skill' },
+  { key: 'Skill_Custom1', defKey: 'SkillDef_Custom1', defaultName: 'Custom Skill' },
+  { key: 'Skill_Custom2', defKey: 'SkillDef_Custom2', defaultName: 'Custom Skill' },
+];
+
 export async function parsePdfInvestigator(fileOrArrayBuffer) {
   let arrayBuffer;
   if (fileOrArrayBuffer instanceof ArrayBuffer) {
@@ -78,50 +140,7 @@ export async function parsePdfInvestigator(fileOrArrayBuffer) {
 
   const skills = [];
 
-  const STANDARD_MAP = {
-    Skill_Accounting: 'Accounting',
-    Skill_Anthropology: 'Anthropology',
-    Skill_Appraise: 'Appraise',
-    Skill_Archaeology: 'Archaeology',
-    Skill_Charm: 'Charm',
-    Skill_Climb: 'Climb',
-    Skill_Credit: 'Credit Rating',
-    Skill_Cthulhu: 'Cthulhu Mythos',
-    Skill_Disguise: 'Disguise',
-    Skill_Dodge: 'Dodge',
-    Skill_Drive: 'Drive Auto',
-    Skill_ElecRepair: 'Electrical Repair',
-    Skill_FastTalk: 'Fast Talk',
-    Skill_Fighting: 'Fighting (Brawl)',
-    Skill_FireArmsHandguns: 'Firearms (Handgun)',
-    Skill_FireArmsRifles: 'Firearms (Rifle/Shotgun)',
-    Skill_FirstAid: 'First Aid',
-    Skill_History: 'History',
-    Skill_Intimidate: 'Intimidate',
-    Skill_Jump: 'Jump',
-    Skill_Law: 'Law',
-    Skill_LibraryUse: 'Library Use',
-    Skill_Listen: 'Listen',
-    Skill_Locksmith: 'Locksmith',
-    Skill_MechRepair: 'Mechanical Repair',
-    Skill_Medicine: 'Medicine',
-    Skill_NaturalWorld: 'Natural World',
-    Skill_Navigate: 'Navigate',
-    Skill_Occult: 'Occult',
-    Skill_Persuade: 'Persuade',
-    Skill_Psychoanalysis: 'Psychoanalysis',
-    Skill_Psychology: 'Psychology',
-    Skill_Ride: 'Ride',
-    Skill_Sleight: 'Sleight of Hand',
-    Skill_SpotHidden: 'Spot Hidden',
-    Skill_Stealth: 'Stealth',
-    Skill_Survival0: 'Survival',
-    Skill_Swim: 'Swim',
-    Skill_Throw: 'Throw',
-    Skill_Track: 'Track',
-  };
-
-  Object.entries(STANDARD_MAP).forEach(([key, skillName]) => {
+  STANDARD_SKILL_ENTRIES.forEach(([key, skillName]) => {
     const val = getNum(key, 0);
     const isChecked = getVal(`${key}_Chk`) === 'Checked';
     if (val > 0) {
@@ -130,24 +149,7 @@ export async function parsePdfInvestigator(fileOrArrayBuffer) {
   });
 
   // Dynamic / Custom skills
-  const dynamicDefs = [
-    { key: 'Skill_OwnLanguage', defKey: 'SkillDef_OwnLanguage', defaultName: 'Language (Own)' },
-    { key: 'Skill_OtherLanguage0', defKey: 'SkillDef_OtherLanguage0', defaultName: 'Language (Other)' },
-    { key: 'Skill_OtherLanguage1', defKey: 'SkillDef_OtherLanguage1', defaultName: 'Language (Other)' },
-    { key: 'Skill_OtherLanguage2', defKey: 'SkillDef_OtherLanguage2', defaultName: 'Language (Other)' },
-    { key: 'Skill_ArtCraft0', defKey: 'SkillDef_ArtCraft0', defaultName: 'Art / Craft' },
-    { key: 'Skill_ArtCraft1', defKey: 'SkillDef_ArtCraft1', defaultName: 'Art / Craft' },
-    { key: 'Skill_Fighting0', defKey: 'SkillDef_Fighting0', defaultName: 'Fighting' },
-    { key: 'Skill_Fighting1', defKey: 'SkillDef_Fighting1', defaultName: 'Fighting' },
-    { key: 'Skill_Pilot0', defKey: 'SkillDef_Pilot0', defaultName: 'Pilot' },
-    { key: 'Skill_Science0', defKey: 'SkillDef_Science0', defaultName: 'Science' },
-    { key: 'Skill_Science1', defKey: 'SkillDef_Science1', defaultName: 'Science' },
-    { key: 'Skill_Custom0', defKey: 'SkillDef_Custom0', defaultName: 'Custom Skill' },
-    { key: 'Skill_Custom1', defKey: 'SkillDef_Custom1', defaultName: 'Custom Skill' },
-    { key: 'Skill_Custom2', defKey: 'SkillDef_Custom2', defaultName: 'Custom Skill' },
-  ];
-
-  dynamicDefs.forEach(({ key, defKey, defaultName }) => {
+  DYNAMIC_SKILL_DEFS.forEach(({ key, defKey, defaultName }) => {
     const val = getNum(key, 0);
     const customLabel = getVal(defKey);
     if (val > 0 && customLabel && customLabel.toLowerCase() !== 'none') {
@@ -158,9 +160,10 @@ export async function parsePdfInvestigator(fileOrArrayBuffer) {
     }
   });
 
+  const now = Date.now();
   const weapons = [
     {
-      id: `wep-${Date.now()}-1`,
+      id: `wep-${now}-1`,
       name: "Unarmed (Brawl)",
       skillName: "Fighting (Brawl)",
       skillValue: getNum('Skill_Fighting', 25),
@@ -176,7 +179,7 @@ export async function parsePdfInvestigator(fileOrArrayBuffer) {
   const handgunScore = getNum('Skill_FireArmsHandguns', 0);
   if (handgunScore > 20) {
     weapons.push({
-      id: `wep-${Date.now()}-2`,
+      id: `wep-${now}-2`,
       name: ".38 Revolver",
       skillName: "Firearms (Handgun)",
       skillValue: handgunScore,
@@ -192,7 +195,7 @@ export async function parsePdfInvestigator(fileOrArrayBuffer) {
   const rifleScore = getNum('Skill_FireArmsRifles', 0);
   if (rifleScore > 25) {
     weapons.push({
-      id: `wep-${Date.now()}-3`,
+      id: `wep-${now}-3`,
       name: ".30-06 Rifle",
       skillName: "Firearms (Rifle/Shotgun)",
       skillValue: rifleScore,
@@ -218,7 +221,7 @@ export async function parsePdfInvestigator(fileOrArrayBuffer) {
   notesList.push(`Wealth: Cash (${cash}) | Assets (${assets}) | Spending Level (${spending})`);
 
   return {
-    id: `char-pdf-${Date.now()}`,
+    id: `char-pdf-${now}`,
     type: 'investigator',
     name,
     occupation,

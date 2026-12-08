@@ -2,720 +2,334 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ==========================================================================
+   WORLD 1: CALL OF CTHULHU 7e
+   1920s Arkham Casefile & Brass Banker's Lamp
+   ========================================================================== */
+:root {
+  --bg-canvas: #0c1310;
+  --bg-surface: #131d19;
+  --bg-elevated: #1b2822;
+  --bg-hover: #23332c;
+  --border-subtle: #283831;
+  --border-strong: #41554b;
+  --text-primary: #efead8;
+  --text-muted: #a3afa5;
+  --accent: #d9532f;
+  --accent-hover: #e86440;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(217, 83, 47, 0.14);
+  --accent-secondary: #d4a24c;
+  --status-ok: #4db6a3;
+  --status-warn: #d4a24c;
+  --status-danger: #e5534b;
+
+  /* World Geometry & Typography */
+  --radius-panel: 5px;
+  --radius-control: 4px;
+  --font-heading: 'Newsreader', Georgia, serif;
+  --heading-weight: 600;
+  --heading-tracking: -0.02em;
+  --panel-shadow: 0 1px 0 rgba(212, 162, 76, 0.08), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+  --canvas-atmosphere: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(212, 162, 76, 0.11) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% 100%, rgba(217, 83, 47, 0.06) 0%, transparent 65%);
+
+  --text-heading: 1.125rem;
+  --text-body: 0.9375rem;
+  --text-sm: 0.8125rem;
+  --text-data: 0.75rem;
+}
+
+.light {
+  --bg-canvas: #f2ece0;
+  --bg-surface: #fbf8f1;
+  --bg-elevated: #eae2d2;
+  --bg-hover: #dfd5c2;
+  --border-subtle: #d6ccb8;
+  --border-strong: #a69980;
+  --text-primary: #1a1e1b;
+  --text-muted: #525d55;
+  --accent: #b93d1b;
+  --accent-hover: #9f3214;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(185, 61, 27, 0.1);
+  --accent-secondary: #8c6518;
+  --status-ok: #1d7a69;
+  --status-warn: #9c6a12;
+  --status-danger: #b92b27;
+  --panel-shadow: 0 1px 2px rgba(26, 30, 27, 0.06), 0 8px 20px -14px rgba(58, 45, 22, 0.18);
+  --canvas-atmosphere: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(212, 162, 76, 0.14) 0%, transparent 70%);
+}
+
+/* ==========================================================================
+   WORLD 2: CYBERPUNK RED
+   2045 Night City Netrunner Hardware Deck
+   ========================================================================== */
+[data-game-system="cyberpunk"] {
+  --bg-canvas: #06090f;
+  --bg-surface: #0c121d;
+  --bg-elevated: #121c2c;
+  --bg-hover: #19273d;
+  --border-subtle: #1f3149;
+  --border-strong: #345075;
+  --text-primary: #e8f1fa;
+  --text-muted: #8aa4c0;
+  --accent: #ff1744;
+  --accent-hover: #ff385e;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(255, 23, 68, 0.15);
+  --accent-secondary: #00d8f0;
+  --status-ok: #00d8f0;
+  --status-warn: #f0b429;
+  --status-danger: #ff4d6a;
+
+  /* Razor-sharp tactical hardware geometry & bold sans display */
+  --radius-panel: 0px;
+  --radius-control: 2px;
+  --font-heading: 'IBM Plex Sans', system-ui, sans-serif;
+  --heading-weight: 700;
+  --heading-tracking: -0.01em;
+  --panel-shadow: inset 0 1px 0 rgba(0, 216, 240, 0.18), 0 10px 28px -14px rgba(0, 0, 0, 0.8);
+  --canvas-atmosphere: radial-gradient(ellipse 70% 40% at 15% 0%, rgba(0, 216, 240, 0.09) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 45% at 90% 95%, rgba(255, 23, 68, 0.11) 0%, transparent 65%);
+}
+
+.light[data-game-system="cyberpunk"] {
+  --bg-canvas: #edf2f7;
+  --bg-surface: #f8fafc;
+  --bg-elevated: #e1e8f0;
+  --bg-hover: #d3dde8;
+  --border-subtle: #c5d2e0;
+  --border-strong: #8fa6bf;
+  --text-primary: #0b111c;
+  --text-muted: #465a70;
+  --accent: #c9002b;
+  --accent-hover: #a80024;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(201, 0, 43, 0.1);
+  --accent-secondary: #00778a;
+  --status-ok: #00778a;
+  --status-warn: #9c6a12;
+  --status-danger: #b92b27;
+  --panel-shadow: inset 0 1px 0 rgba(0, 119, 138, 0.14), 0 6px 18px -12px rgba(11, 17, 28, 0.18);
+  --canvas-atmosphere: radial-gradient(ellipse 70% 40% at 15% 0%, rgba(0, 180, 216, 0.08) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 45% at 90% 95%, rgba(201, 0, 43, 0.06) 0%, transparent 65%);
+}
+
+/* ==========================================================================
+   WORLD 3: PATHFINDER 2e
+   Golarion Illuminated Chronicle & Gilded Folio
+   ========================================================================== */
+[data-game-system="pf2e"] {
+  --bg-canvas: #120e16;
+  --bg-surface: #1b1522;
+  --bg-elevated: #261e30;
+  --bg-hover: #31273e;
+  --border-subtle: #382d45;
+  --border-strong: #58466b;
+  --text-primary: #f4ece0;
+  --text-muted: #b3a599;
+  --accent: #d4a843;
+  --accent-hover: #e3b956;
+  --accent-fg: #140f18;
+  --accent-soft: rgba(212, 168, 67, 0.15);
+  --accent-secondary: #c95b48;
+  --status-ok: #4db6a3;
+  --status-warn: #e2a93b;
+  --status-danger: #e05252;
+
+  /* Illuminated folio geometry & stately serif */
+  --radius-panel: 10px;
+  --radius-control: 6px;
+  --font-heading: 'Newsreader', Georgia, serif;
+  --heading-weight: 600;
+  --heading-tracking: 0.005em;
+  --panel-shadow: inset 0 0 0 1px rgba(212, 168, 67, 0.12), 0 10px 28px -14px rgba(0, 0, 0, 0.7);
+  --canvas-atmosphere: radial-gradient(ellipse 75% 45% at 50% -5%, rgba(212, 168, 67, 0.11) 0%, transparent 68%),
+    radial-gradient(ellipse 55% 40% at 15% 100%, rgba(168, 56, 56, 0.09) 0%, transparent 65%);
+}
+
+.light[data-game-system="pf2e"] {
+  --bg-canvas: #f6f0e4;
+  --bg-surface: #fffdf8;
+  --bg-elevated: #ece4d4;
+  --bg-hover: #e2d8c4;
+  --border-subtle: #d9ceb8;
+  --border-strong: #b0a082;
+  --text-primary: #201826;
+  --text-muted: #5c514a;
+  --accent: #9e7414;
+  --accent-hover: #85610f;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(158, 116, 20, 0.11);
+  --accent-secondary: #9c342b;
+  --status-ok: #1d7a69;
+  --status-warn: #9c6a12;
+  --status-danger: #b92b27;
+  --panel-shadow: inset 0 0 0 1px rgba(158, 116, 20, 0.1), 0 8px 20px -14px rgba(32, 24, 38, 0.16);
+  --canvas-atmosphere: radial-gradient(ellipse 75% 45% at 50% -5%, rgba(212, 168, 67, 0.14) 0%, transparent 68%);
+}
+
+/* ==========================================================================
+   BASE & TYPOGRAPHY
+   ========================================================================== */
 @layer base {
-  body {
-    transition: background-color 0.2s ease, color 0.2s ease;
+  html {
     font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
     min-height: 100vh;
+    background-color: var(--bg-canvas);
+    background-image: var(--canvas-atmosphere);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    transition-property: background-color, color;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   :focus-visible {
-    outline: 2px solid #E65A2B;
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
   [data-game-system="cyberpunk"] :focus-visible {
-    outline-color: #00e5ff;
+    outline-color: var(--accent-secondary);
   }
 
-  [data-game-system="pf2e"] :focus-visible {
-    outline-color: #c8a84b;
-  }
-
-  /* Hide native number input spinners across browsers */
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
   }
-  button, input, select, textarea {
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
     touch-action: manipulation;
   }
 }
 
-/* Hide scrollbars for clean horizontal scroll strips */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+.font-editorial {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   FONT UTILITIES
-═══════════════════════════════════════════════════════════════ */
-.font-display {
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+.font-ui {
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
 }
 
-.font-typewriter {
-  font-family: 'Courier Prime', monospace;
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Cyberpunk RED: digital terminal monospace */
-.font-cyber {
-  font-family: 'Share Tech Mono', 'Courier New', monospace;
+.transition-surface {
+  transition-property: background-color, border-color, color, transform, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Pathfinder 2e: Roman inscriptional display */
-.font-chronicle {
-  font-family: 'Cinzel', 'Georgia', serif;
+/* ==========================================================================
+   WORLD-SPECIFIC SURFACE & ORNAMENT PRIMITIVES
+   ========================================================================== */
+.world-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--panel-shadow);
 }
 
-
-/* ═══════════════════════════════════════════════════════════════
-   CALL OF CTHULHU — Retro 1960s tactile shadows
-═══════════════════════════════════════════════════════════════ */
-.shadow-retro-sm {
-  box-shadow: 2px 2px 0px #090C0A;
+/* Cyberpunk RED: subtle tactical chamfered top-right corner on major panels */
+[data-game-system="cyberpunk"] .world-panel-chamfer {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
 }
 
-.shadow-retro {
-  box-shadow: 3px 3px 0px #090C0A;
+/* World-aware primary button silhouette */
+.world-btn-primary {
+  border-radius: var(--radius-control);
+  background-color: var(--accent);
+  color: var(--accent-fg);
 }
 
-.shadow-retro-light {
-  box-shadow: 3px 3px 0px #1C201D;
+.world-btn-primary:hover {
+  background-color: var(--accent-hover);
 }
 
-.shadow-retro-orange {
-  box-shadow: 3px 3px 0px #E65A2B;
+[data-game-system="cyberpunk"] .world-btn-primary {
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
 }
 
-.shadow-retro-ochre {
-  box-shadow: 3px 3px 0px #D99F26;
+/* World-aware section divider under mastheads & sheet headers */
+.world-rule {
+  height: 1px;
+  width: 100%;
+  background: var(--border-subtle);
 }
 
-.shadow-retro-teal {
-  box-shadow: 3px 3px 0px #2A6B60;
+[data-game-system="coc"] .world-rule {
+  height: 3px;
+  background: transparent;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.shadow-retro-paper {
-  box-shadow: 3px 3px 0px #1A211D;
+[data-game-system="cyberpunk"] .world-rule {
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-secondary) 35%, var(--border-subtle) 100%);
 }
 
-/* Tactile retro button click effect */
-.btn-retro {
-  transition: all 0.1s ease;
-  box-shadow: 2px 2px 0px #090C0A;
-}
-.btn-retro:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0px #090C0A;
-}
-.btn-retro:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px #090C0A;
+[data-game-system="pf2e"] .world-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%);
+  opacity: 0.65;
 }
 
-/* Subtle 1960s archival desk surface treatment */
-.dark .bg-grid-1960s {
-  background-image: radial-gradient(ellipse at 50% 0%, rgba(217, 159, 38, 0.04) 0%, transparent 65%);
-}
-
-.light .bg-grid-1960s, .bg-grid-1960s-light {
-  background-image: radial-gradient(ellipse at 50% 0%, rgba(122, 96, 64, 0.04) 0%, transparent 65%);
-}
-
-/* 1960s Classified Stamp Badge */
-.stamp-badge {
-  display: inline-block;
-  font-family: 'Courier Prime', monospace;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 0.15rem 0.5rem;
-  border-width: 1.5px;
-  border-style: solid;
-  border-radius: 2px;
-  transform: rotate(-1deg);
-}
-
-/* CoC scrollbar */
-.dark ::-webkit-scrollbar-track {
-  background: #141816;
-}
-.light ::-webkit-scrollbar-track {
-  background: #F5F1E6;
-}
-.dark ::-webkit-scrollbar-thumb {
-  background: #2D3732;
-  border: 1px solid #1C2320;
-}
-.light ::-webkit-scrollbar-thumb {
-  background: #C8BFB0;
-  border: 1px solid #A59B8B;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #E65A2B;
-}
+/* Clean custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   CYBERPUNK RED — Neural terminal / HUD aesthetic
-═══════════════════════════════════════════════════════════════ */
-
-/* Background: scanline texture */
-@keyframes scanlineScroll {
-  0%   { background-position: 0 0; }
-  100% { background-position: 0 100px; }
-}
-
-.bg-cyber-scanline {
-  background-image:
-    repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      rgba(0, 229, 255, 0.012) 2px,
-      rgba(0, 229, 255, 0.012) 4px
-    );
-  animation: scanlineScroll 8s linear infinite;
-}
-
-/* ── Cyberpunk panels ── */
-.cyber-panel {
-  background: #0d1520;
-  border: 1px solid #1a2e4a;
-  border-left: 3px solid #00e5ff;
-  border-radius: 0;
-  position: relative;
-}
-
-.cyber-panel::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, #00e5ff 0%, transparent 60%);
-  pointer-events: none;
-}
-
-.cyber-panel-red {
-  background: #0d1520;
-  border: 1px solid #1a2e4a;
-  border-left: 3px solid #e60037;
-  border-radius: 0;
-  position: relative;
-}
-
-.cyber-panel-red::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, #e60037 0%, transparent 60%);
-  pointer-events: none;
-}
-
-/* ── Cyberpunk button: sharp, neon-outlined ── */
-.btn-cyber {
-  transition: all 0.12s ease;
-  border-radius: 0;
-  font-family: 'Share Tech Mono', monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.btn-cyber:hover {
-  box-shadow: 0 0 8px rgba(0, 229, 255, 0.5), 0 0 2px rgba(0, 229, 255, 0.8);
-}
-
-.btn-cyber:active {
-  transform: scale(0.97);
-}
-
-.btn-cyber-red:hover {
-  box-shadow: 0 0 8px rgba(230, 0, 55, 0.5), 0 0 2px rgba(230, 0, 55, 0.8);
-}
-
-/* ── Cyberpunk stamp badge ── */
-.cyber-badge {
-  display: inline-block;
-  font-family: 'Share Tech Mono', monospace;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  padding: 0.1rem 0.5rem;
-  border: 1px solid #00e5ff;
-  border-radius: 0;
-  color: #00e5ff;
-  background: rgba(0, 229, 255, 0.06);
-  font-size: 10px;
-  transform: none;
-}
-
-/* ── Cyberpunk glow animations ── */
-@keyframes cyberGlowCyan {
-  0%, 100% {
-    box-shadow: 0 0 0 1px #00e5ff, 0 0 12px 2px rgba(0, 229, 255, 0.4), 0 0 30px 6px rgba(0, 229, 255, 0.15);
-  }
-  50% {
-    box-shadow: 0 0 0 1px #00e5ff, 0 0 20px 6px rgba(0, 229, 255, 0.6), 0 0 50px 12px rgba(0, 229, 255, 0.25);
-  }
-}
-
-@keyframes cyberGlowRed {
-  0%, 100% {
-    box-shadow: 0 0 0 1px #e60037, 0 0 12px 2px rgba(230, 0, 55, 0.4), 0 0 30px 6px rgba(230, 0, 55, 0.15);
-  }
-  50% {
-    box-shadow: 0 0 0 1px #e60037, 0 0 20px 6px rgba(230, 0, 55, 0.6), 0 0 50px 12px rgba(230, 0, 55, 0.25);
-  }
-}
-
-@keyframes textFlicker {
-  0%, 98%, 100% { opacity: 1; }
-  99% { opacity: 0.5; }
-}
-
-.animate-cyber-glow-cyan {
-  animation: cyberGlowCyan 2.5s ease-in-out infinite;
-}
-
-.animate-cyber-glow-red {
-  animation: cyberGlowRed 2.5s ease-in-out infinite;
-}
-
-.animate-flicker {
-  animation: textFlicker 6s ease-in-out infinite;
-}
-
-/* ── Cyberpunk scrollbars ── */
-[data-game-system="cyberpunk"] ::-webkit-scrollbar-track {
-  background: #060910;
-}
-[data-game-system="cyberpunk"] ::-webkit-scrollbar-thumb {
-  background: #1a2e4a;
-  border: 1px solid #00e5ff;
-}
-[data-game-system="cyberpunk"] ::-webkit-scrollbar-thumb:hover {
-  background: #00e5ff;
-}
-
-/* ── Cyberpunk data-game-system scoped globals ── */
-[data-game-system="cyberpunk"] ::selection {
-  background: #e60037;
-  color: white;
-}
-
-/* ── Cyberpunk HEX decorative corner mark ── */
-.cyber-corner::after {
-  content: '▶';
-  position: absolute;
-  bottom: 4px;
-  right: 6px;
-  color: #00e5ff;
-  opacity: 0.25;
-  font-size: 8px;
-  pointer-events: none;
-  font-family: 'Share Tech Mono', monospace;
-}
-
-
-/* ═══════════════════════════════════════════════════════════════
-   PATHFINDER 2e — Illuminated chronicle / heraldic tome
-═══════════════════════════════════════════════════════════════ */
-
-/* Background: parchment hatching texture */
-.bg-pf2e-parchment {
-  background-image:
-    repeating-linear-gradient(
-      45deg,
-      transparent,
-      transparent 18px,
-      rgba(200, 168, 75, 0.028) 18px,
-      rgba(200, 168, 75, 0.028) 19px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      transparent,
-      transparent 18px,
-      rgba(200, 168, 75, 0.018) 18px,
-      rgba(200, 168, 75, 0.018) 19px
-    );
-}
-
-/* Also keep bg-pf2e-grid as alias */
-.bg-pf2e-grid {
-  background-image:
-    repeating-linear-gradient(
-      45deg,
-      transparent,
-      transparent 18px,
-      rgba(200, 168, 75, 0.028) 18px,
-      rgba(200, 168, 75, 0.028) 19px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      transparent,
-      transparent 18px,
-      rgba(200, 168, 75, 0.018) 18px,
-      rgba(200, 168, 75, 0.018) 19px
-    );
-}
-
-/* ── Pathfinder panels ── */
-.pf2e-panel {
-  background: #1e1508;
-  border: 1px solid #3d2e1a;
-  border-top: 2px solid #c8a84b;
-  border-radius: 2px;
-  position: relative;
-}
-
-/* Corner ornament via pseudo-elements */
-.pf2e-panel::before {
-  content: '';
-  position: absolute;
-  top: 3px; left: 3px;
-  width: 10px; height: 10px;
-  border-top: 1.5px solid #c8a84b;
-  border-left: 1.5px solid #c8a84b;
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-.pf2e-panel::after {
-  content: '';
-  position: absolute;
-  bottom: 3px; right: 3px;
-  width: 10px; height: 10px;
-  border-bottom: 1.5px solid #c8a84b;
-  border-right: 1.5px solid #c8a84b;
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-/* ── Pathfinder button ── */
-.btn-pf2e {
-  transition: all 0.15s ease;
-  border-radius: 2px;
-  font-family: 'Cinzel', serif;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.btn-pf2e:hover {
-  box-shadow: 0 0 10px rgba(200, 168, 75, 0.4), 0 0 3px rgba(200, 168, 75, 0.7);
-}
-
-/* ── Pathfinder stamp badge ── */
-.pf2e-badge {
-  display: inline-block;
-  font-family: 'Cinzel', serif;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 0.12rem 0.5rem;
-  border: 1.5px solid #c8a84b;
-  border-radius: 1px;
-  color: #c8a84b;
-  background: rgba(200, 168, 75, 0.07);
-  font-size: 10px;
-  transform: none;
-}
-
-/* ── Pathfinder glow / shimmer ── */
-@keyframes goldGlow {
-  0%, 100% {
-    box-shadow: 0 0 0 1px #c8a84b, 0 0 14px 3px rgba(200, 168, 75, 0.35), 0 0 35px 8px rgba(200, 168, 75, 0.12);
-  }
-  50% {
-    box-shadow: 0 0 0 1px #c8a84b, 0 0 22px 6px rgba(200, 168, 75, 0.5), 0 0 55px 14px rgba(200, 168, 75, 0.2);
-  }
-}
-
-@keyframes crimsonGlow {
-  0%, 100% {
-    box-shadow: 0 0 0 1px #8b2020, 0 0 14px 3px rgba(139, 32, 32, 0.4), 0 0 35px 8px rgba(139, 32, 32, 0.15);
-  }
-  50% {
-    box-shadow: 0 0 0 1px #8b2020, 0 0 22px 6px rgba(139, 32, 32, 0.55), 0 0 55px 14px rgba(139, 32, 32, 0.22);
-  }
-}
-
-.animate-gold-glow {
-  animation: goldGlow 2.8s ease-in-out infinite;
-}
-
-.animate-crimson-glow {
-  animation: crimsonGlow 2.8s ease-in-out infinite;
-}
-
-/* ── Pathfinder scrollbars ── */
-[data-game-system="pf2e"] ::-webkit-scrollbar-track {
-  background: #120d07;
-}
-[data-game-system="pf2e"] ::-webkit-scrollbar-thumb {
-  background: #3d2e1a;
-  border: 1px solid #c8a84b;
-}
-[data-game-system="pf2e"] ::-webkit-scrollbar-thumb:hover {
-  background: #c8a84b;
-}
-
-[data-game-system="pf2e"] ::selection {
-  background: #8b2020;
-  color: #f5e6c8;
-}
-
-/* ── Pathfinder decorative divider ── */
-.pf2e-divider {
-  position: relative;
-  border: none;
-  border-top: 1px solid #3d2e1a;
-  margin: 0;
-}
-
-.pf2e-divider::before {
-  content: '❖';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: inherit;
-  color: #c8a84b;
-  font-size: 10px;
-  padding: 0 6px;
-  opacity: 0.6;
-}
-
-/* ── Pathfinder stat value style (Cinzel numerals) ── */
-[data-game-system="pf2e"] .stat-value {
-  font-family: 'Cinzel', serif;
-}
-
-
-/* ═══════════════════════════════════════════════════════════════
-   SHARED GLOW KEYFRAMES (legacy / CoC system cards)
-═══════════════════════════════════════════════════════════════ */
-@keyframes glowPulseOrange {
-  0%, 100% {
-    box-shadow:
-      0 0 0 2px #E65A2B,
-      0 0 18px 4px rgba(230, 90, 43, 0.55),
-      0 0 40px 10px rgba(230, 90, 43, 0.25);
-  }
-  50% {
-    box-shadow:
-      0 0 0 2px #E65A2B,
-      0 0 28px 8px rgba(230, 90, 43, 0.75),
-      0 0 60px 18px rgba(230, 90, 43, 0.35);
-  }
-}
-
-@keyframes glowPulseTeal {
-  0%, 100% {
-    box-shadow:
-      0 0 0 2px #2A6B60,
-      0 0 18px 4px rgba(42, 107, 96, 0.55),
-      0 0 40px 10px rgba(42, 107, 96, 0.25);
-  }
-  50% {
-    box-shadow:
-      0 0 0 2px #2A6B60,
-      0 0 28px 8px rgba(42, 107, 96, 0.75),
-      0 0 60px 18px rgba(42, 107, 96, 0.35);
-  }
-}
-
-.role-card-keeper:hover {
-  animation: glowPulseOrange 1.8s ease-in-out infinite;
-  border-color: #E65A2B !important;
-}
-
-.role-card-investigator:hover {
-  animation: glowPulseTeal 1.8s ease-in-out infinite;
-  border-color: #2A6B60 !important;
-}
-
-/* ── Tentacle animations (CoC) ─────────────────────────────── */
-@keyframes tentacleWave1 {
-  0%   { d: path("M0,0 C8,-12 18,6 28,-8 C38,-22 48,-4 58,-16"); }
-  25%  { d: path("M0,0 C10,10 20,-8 30,6 C40,20 50,2 58,14"); }
-  50%  { d: path("M0,0 C6,14 16,-6 26,10 C36,26 46,8 58,20"); }
-  75%  { d: path("M0,0 C12,-10 22,8 32,-6 C42,-20 52,-2 58,-14"); }
-  100% { d: path("M0,0 C8,-12 18,6 28,-8 C38,-22 48,-4 58,-16"); }
-}
-
-@keyframes tentacleWave2 {
-  0%   { d: path("M0,0 C-6,14 -16,-6 -26,10 C-36,26 -46,8 -58,20"); }
-  25%  { d: path("M0,0 C-10,-10 -20,8 -30,-6 C-40,-20 -50,-2 -58,-14"); }
-  50%  { d: path("M0,0 C-8,12 -18,-6 -28,8 C-38,22 -48,4 -58,16"); }
-  75%  { d: path("M0,0 C-12,6 -22,-14 -32,4 C-42,24 -52,6 -58,18"); }
-  100% { d: path("M0,0 C-6,14 -16,-6 -26,10 C-36,26 -46,8 -58,20"); }
-}
-
-@keyframes tentacleSway {
-  0%   { transform: rotate(0deg) scaleY(1); }
-  25%  { transform: rotate(6deg) scaleY(1.05); }
-  50%  { transform: rotate(-4deg) scaleY(0.95); }
-  75%  { transform: rotate(8deg) scaleY(1.08); }
-  100% { transform: rotate(0deg) scaleY(1); }
-}
-
-@keyframes tentacleSway2 {
-  0%   { transform: rotate(0deg) scaleY(1); }
-  25%  { transform: rotate(-7deg) scaleY(1.04); }
-  50%  { transform: rotate(5deg) scaleY(0.97); }
-  75%  { transform: rotate(-9deg) scaleY(1.06); }
-  100% { transform: rotate(0deg) scaleY(1); }
-}
-
-@keyframes tentacleSway3 {
-  0%   { transform: rotate(0deg) scaleY(1); }
-  33%  { transform: rotate(10deg) scaleY(1.07); }
-  66%  { transform: rotate(-6deg) scaleY(0.94); }
-  100% { transform: rotate(0deg) scaleY(1); }
-}
-
-@keyframes tentacleFade {
-  0%, 100% { opacity: 0.55; }
-  50%       { opacity: 0.85; }
-}
-
-/* ── Cyberpunk RED system card glow ─────────────────────────── */
-@keyframes glowPulseRed {
-  0%, 100% {
-    box-shadow:
-      0 0 0 2px #e60037,
-      0 0 20px 5px rgba(230, 0, 55, 0.55),
-      0 0 45px 12px rgba(230, 0, 55, 0.25);
-  }
-  50% {
-    box-shadow:
-      0 0 0 2px #e60037,
-      0 0 32px 10px rgba(230, 0, 55, 0.75),
-      0 0 65px 20px rgba(230, 0, 55, 0.35);
-  }
-}
-
-@keyframes glowPulseCyan {
-  0%, 100% {
-    box-shadow:
-      0 0 0 2px #ff2a55,
-      0 0 20px 5px rgba(255, 42, 85, 0.55),
-      0 0 45px 12px rgba(255, 42, 85, 0.25);
-  }
-  50% {
-    box-shadow:
-      0 0 0 2px #ff2a55,
-      0 0 32px 10px rgba(255, 42, 85, 0.75),
-      0 0 65px 20px rgba(255, 42, 85, 0.35);
-  }
-}
-
-/* ── Pathfinder 2e system card glow ─────────────────────────── */
-@keyframes glowPulseGold {
-  0%, 100% {
-    box-shadow:
-      0 0 0 2px #d4af37,
-      0 0 20px 5px rgba(212, 175, 55, 0.6),
-      0 0 45px 12px rgba(212, 175, 55, 0.25);
-  }
-  50% {
-    box-shadow:
-      0 0 0 2px #d4af37,
-      0 0 32px 10px rgba(212, 175, 55, 0.8),
-      0 0 65px 20px rgba(212, 175, 55, 0.4);
-  }
-}
-
-.system-card-coc:hover {
-  animation: glowPulseOrange 1.8s ease-in-out infinite;
-  border-color: #E65A2B !important;
-}
-
-.system-card-cyberpunk:hover {
-  animation: glowPulseRed 1.8s ease-in-out infinite;
-  border-color: #e60037 !important;
-}
-
-.system-card-pf2e:hover {
-  animation: glowPulseGold 1.8s ease-in-out infinite;
-  border-color: #d4af37 !important;
-}
-
-/* ── Glassmorphism ───────────────────────────────────────────── */
-.glass-panel-dark {
-  background: rgba(28, 35, 32, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(235, 230, 219, 0.1);
-}
-
-.glass-panel-light {
-  background: rgba(239, 234, 216, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(28, 32, 29, 0.12);
-}
-
-/* ── System glow borders ─────────────────────────────────────── */
-.border-glow-coc {
-  box-shadow: 0 0 15px rgba(230, 90, 43, 0.35);
-  border-color: #E65A2B !important;
-}
-
-.border-glow-cyberpunk {
-  box-shadow: 0 0 18px rgba(230, 0, 55, 0.45);
-  border-color: #e60037 !important;
-}
-
-.border-glow-pf2e {
-  box-shadow: 0 0 18px rgba(212, 175, 55, 0.4);
-  border-color: #d4af37 !important;
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
 }
 
-/* ── Glitch flicker (cyberpunk) ──────────────────────────────── */
-@keyframes glitchFlicker {
-  0%, 100% { opacity: 1; }
-  92% { opacity: 1; }
-  93% { opacity: 0.4; transform: skewX(-2deg); }
-  94% { opacity: 1; transform: skewX(0deg); }
-  97% { opacity: 0.7; }
-  98% { opacity: 1; }
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
 }
 
-.animate-glitch {
-  animation: glitchFlicker 4s infinite ease-in-out;
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
 }
 
-/* ── Pathfinder ornament corner divider ──────────────────────── */
-@keyframes goldShimmer {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-.pf2e-ornament {
-  text-align: center;
-  color: #c8a84b;
-  opacity: 0.5;
-  font-size: 11px;
-  letter-spacing: 0.3em;
-  font-family: 'Cinzel', serif;
-  animation: goldShimmer 4s ease-in-out infinite;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bg-cyber-scanline,
-  .animate-cyber-glow-cyan,
-  .animate-cyber-glow-red,
-  .animate-flicker,
-  .animate-gold-glow,
-  .animate-crimson-glow,
-  .animate-glitch,
-  .pf2e-ornament,
-  .role-card-keeper:hover,
-  .role-card-investigator:hover,
-  .system-card-coc:hover,
-  .system-card-cyberpunk:hover,
-  .system-card-pf2e:hover {
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

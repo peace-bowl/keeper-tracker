@@ -1,43 +1,9 @@
 /**
- * firebase.js — Firebase app initialization for Keeper Tracker
+ * firebase.js — Lazy Firebase initialization with persistent multi-tab Firestore cache.
  *
- * HOW TO SET UP YOUR FIREBASE PROJECT:
- * ─────────────────────────────────────────────────────────────
- * 1. Go to https://console.firebase.google.com
- * 2. Click "Add project" → name it (e.g. "keeper-tracker") → Create project
- * 3. In the left nav, click "Build" → "Firestore Database" → "Create database"
- *    → Choose "Native mode" → Pick any region → Enable
- * 4. Go to "Project settings" (⚙️ top-left) → "Your apps" section
- *    → Click the </> (Web) button → Register app → copy the firebaseConfig object
- * 5. Paste the values from your config into the VITE_ env vars below.
- *
- * Create a `.env.local` file in the repo root (it is git-ignored) with:
- *
- *   VITE_FIREBASE_API_KEY=AIza...
- *   VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
- *   VITE_FIREBASE_PROJECT_ID=your-project-id
- *   VITE_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
- *   VITE_FIREBASE_MESSAGING_SENDER_ID=123456789
- *   VITE_FIREBASE_APP_ID=1:123456789:web:abc123
- *
- * FIRESTORE SECURITY RULES (paste in Firebase Console → Firestore → Rules):
- * ─────────────────────────────────────────────────────────────────────────
- *   rules_version = '2';
- *   service cloud.firestore {
- *     match /databases/{database}/documents {
- *       match /campaigns/{roomCode} {
- *         allow read, write: if true;
- *         match /investigators/{invId} {
- *           allow read, write: if true;
- *         }
- *       }
- *     }
- *   }
- * ─────────────────────────────────────────────────────────────────────────
+ * Keeps the Firebase SDK out of the initial landing-page bundle and loads it
+ * on-demand as a memoized singleton when room lookup or live sync begins.
  */
-
-import { initializeApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: (import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyA68saSqaWfS7H-77YfHi072kdOQ8S9Kaw').trim(),
@@ -56,17 +22,63 @@ export const FIREBASE_CONFIGURED = Boolean(
   firebaseConfig.apiKey !== 'undefined'
 );
 
-let app = null;
-let db = null;
+let firebasePromise = null;
 
-if (FIREBASE_CONFIGURED) {
-  try {
-    app = initializeApp(firebaseConfig);
-    db = getFirestore(app);
-  } catch (err) {
-    console.error('[Keeper Tracker] Firebase init failed:', err);
-  }
+/**
+ * Lazily loads and initializes Firebase App + Firestore (with multi-tab IndexedDB
+ * persistence and memory-cache fallback). Memoizes the resulting promise so
+ * concurrent callers share a single initialization.
+ *
+ * @returns {Promise<{ app: object, db: object, firestore: object } | null>}
+ */
+export function loadFirebase() {
+  if (!FIREBASE_CONFIGURED) return Promise.resolve(null);
+  if (firebasePromise) return firebasePromise;
+
+  firebasePromise = Promise.all([
+    import('firebase/app'),
+    import('firebase/firestore'),
+  ])
+    .then(([firebaseApp, firestore]) => {
+      const { initializeApp, getApps } = firebaseApp;
+      const {
+        initializeFirestore,
+        getFirestore,
+        persistentLocalCache,
+        persistentMultipleTabManager,
+        memoryLocalCache,
+      } = firestore;
+
+      const existingApps = getApps();
+      const app = existingApps.length > 0 ? existingApps[0] : initializeApp(firebaseConfig);
+
+      let db;
+      try {
+        db = initializeFirestore(app, {
+          localCache: persistentLocalCache({
+            tabManager: persistentMultipleTabManager(),
+          }),
+          ignoreUndefinedProperties: true,
+        });
+      } catch {
+        try {
+          db = initializeFirestore(app, {
+            localCache: memoryLocalCache(),
+            ignoreUndefinedProperties: true,
+          });
+        } catch {
+          // Firestore already initialized on this app instance (e.g. Vite HMR)
+          db = getFirestore(app);
+        }
+      }
+
+      return { app, db, firestore };
+    })
+    .catch((err) => {
+      console.error('[Keeper Tracker] Firebase init failed:', err);
+      firebasePromise = null;
+      return null;
+    });
+
+  return firebasePromise;
 }
-
-export { db };
-export default app;

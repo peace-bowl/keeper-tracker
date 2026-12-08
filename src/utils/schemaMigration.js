@@ -11,10 +11,25 @@ export function migrateCampaignSchema(rawCampaign) {
     throw new Error('Saved data is not a valid object');
   }
 
-  const campaign = { ...rawCampaign };
-
   // Determine current version (0 if missing)
-  const loadedVersion = typeof campaign.schemaVersion === 'number' ? campaign.schemaVersion : 0;
+  const loadedVersion = typeof rawCampaign.schemaVersion === 'number' ? rawCampaign.schemaVersion : 0;
+
+  // Fast path: already at current version with valid baseline structures
+  if (
+    loadedVersion === CURRENT_SCHEMA_VERSION &&
+    typeof rawCampaign.name === 'string' &&
+    rawCampaign.name.length > 0 &&
+    Array.isArray(rawCampaign.characters) &&
+    rawCampaign.timeState &&
+    typeof rawCampaign.timeState === 'object' &&
+    Array.isArray(rawCampaign.timers) &&
+    rawCampaign.combat &&
+    Array.isArray(rawCampaign.combat.combatants)
+  ) {
+    return rawCampaign;
+  }
+
+  const campaign = { ...rawCampaign };
 
   // Migration pipeline
   if (loadedVersion < 1) {
